@@ -143,6 +143,7 @@ class ConfigurationRuns:
             str,
             path_params={"configuration_id": configuration_id, "run_id": run_id},
             query={"full": full, "tail_bytes": tail_bytes},
+            text_errors=(404, 500),
             timeout=timeout,
             max_retries=max_retries,
         )

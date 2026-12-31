@@ -200,6 +200,7 @@ class DerivedJobs:
             str,
             path_params={"job_id": job_id, "wave_id": wave_id},
             query={"full": full, "tail_bytes": tail_bytes},
+            text_errors=(404, 500),
             timeout=timeout,
             max_retries=max_retries,
         )

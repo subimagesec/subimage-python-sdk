@@ -59,6 +59,8 @@ class _Request(NamedTuple):
     body: str | None
     timeout: float
     max_retries: int
+    text_errors: Sequence[int]
+    """Statuses that the operation answers in plain text."""
 
     @property
     def changes_data(self) -> bool:
@@ -115,6 +117,7 @@ class Transport:
         headers: Mapping[str, str | None] | None = None,
         body: BaseModel | None = None,
         shown_once: str | None = None,
+        text_errors: Sequence[int] = (),
         timeout: float | None = None,
         max_retries: int | None = None,
     ) -> T:
@@ -145,6 +148,7 @@ class Transport:
                 payload,
                 self._timeout if timeout is None else timeout,
                 _checked(max_retries),
+                text_errors,
             )
         )
         answer = _read(response, returns)
@@ -187,7 +191,7 @@ class Transport:
         warn_if_deprecated(request.method, request.path, response.headers)
         if 200 <= response.status < 300:
             return response
-        refusal = _refusal(response)
+        refusal = _refusal(response, request.text_errors)
         repeat = (
             refusal.status_code == 429
             or refusal.code in _NOT_APPLIED_CODES
@@ -264,7 +268,7 @@ def _query_pairs(query: Mapping[str, Any]) -> list[tuple[str, str]]:
 
 
 def _read(response: urllib3.BaseHTTPResponse, returns: type[T]) -> T:
-    media_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+    media_type = _media_type(response)
     if returns is str and media_type == "text/plain":
         return response.data.decode()  # type: ignore[return-value]
     # A successful answer in another format comes from a web page or a proxy.
@@ -281,8 +285,20 @@ def _read(response: urllib3.BaseHTTPResponse, returns: type[T]) -> T:
         raise failure from error
 
 
-def _refusal(response: urllib3.BaseHTTPResponse) -> APIError:
+def _media_type(response: urllib3.BaseHTTPResponse) -> str:
+    return response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+
+
+def _refusal(
+    response: urllib3.BaseHTTPResponse, text_errors: Sequence[int] = ()
+) -> APIError:
     status = response.status
+    if status in text_errors and _media_type(response) == "text/plain":
+        text = response.data.decode(errors="replace").strip()
+        kind = NotFoundError if status == 404 else APIError
+        refusal = kind(text or "Subimage refused the request.", status_code=status)
+        refusal.may_have_applied = status >= 500
+        return refusal
     try:
         body = json.loads(response.data)
     except ValueError:

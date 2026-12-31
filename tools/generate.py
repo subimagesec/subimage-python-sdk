@@ -179,6 +179,8 @@ def render(
     fields = fields.get("properties", {})
     if any("Idempotency-Key" in header for header in sent["header"]):
         call += [f"shown_once={secret!r}" for secret in SECRETS if secret in fields]
+    if statuses := text_errors(operation):
+        call.append(f"text_errors={statuses!r}")
     call += ["timeout=timeout", "max_retries=max_retries"]
 
     text = operation.get("description") or operation["summary"]
@@ -218,6 +220,16 @@ def render(
     named = [(name, kind, notes.get(name, note)) for name, kind, note in named]
     everything = function(name, (positional, named), f"Iterator[{item}]", text, result)
     return [everything, page]
+
+
+def text_errors(operation: dict[str, Any]) -> tuple[int, ...]:
+    """Return the errors that don't have the JSON form that every other error has."""
+    return tuple(
+        int(status)
+        for status, response in operation["responses"].items()
+        if status.isdigit() and int(status) >= 400
+        if list(response.get("content", {})) == ["text/plain"]
+    )
 
 
 def function(
