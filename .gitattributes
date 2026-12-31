@@ -1,0 +1,3 @@
+spec/openapi.json linguist-generated=true
+src/subimage/models.py linguist-generated=true
+uv.lock linguist-generated=true
