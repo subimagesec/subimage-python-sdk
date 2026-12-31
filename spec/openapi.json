@@ -2874,7 +2874,7 @@
         "type": "object"
       },
       "CVEListItem": {
-        "description": "Lightweight CVE representation for list views.\n\nThe list endpoint currently returns one row per unique CVE after aggregating\nservice-level tracking/cache entries. Service-level lifecycle state is still\nmaintained internally for SLA workflows, but the list view intentionally\ncollapses those occurrences into one row.\n\nFull details are fetched via the detail endpoint when user clicks a row.",
+        "description": "One CVE in a list. A CVE that affects several services appears once.\n\nTo get its full details, call the CVE detail operation.",
         "properties": {
           "affected_image_names": {
             "default": [],
@@ -5064,7 +5064,7 @@
                 "type": "null"
               }
             ],
-            "description": "Display label preserving acronym casing (e.g. \"AKS Custom Container\").\n\nDerived from the original Camel label observed on the workload leaf at\nsnapshot fetch time. Preferred over re-deriving from the snake-case\n``resource_type``, which collapses acronym casing.",
+            "description": "Name of the platform to show to people, such as \"AKS Custom Container\".",
             "title": "Platform Label"
           },
           "pod_count": {
@@ -6293,7 +6293,7 @@
                 "type": "null"
               }
             ],
-            "description": "Markdown from `app/configurations/setup/<type id>.md`: what this\ncredential must be and how it works. Null when that file does not exist.\nThe credential form shows it beside the fields.",
+            "description": "Setup guide in Markdown: what this credential must be and how it works.\nNull when the type has no guide.",
             "title": "Setup"
           },
           "state_schema": {
@@ -10244,7 +10244,7 @@
         "type": "object"
       },
       "IssueMetadataResponse": {
-        "description": "The client-visible half of ``IssueMetadata``.\n\n``vuln_evidence_digests`` is re-triage bookkeeping, so it stays out of the\npublished shape rather than becoming a field clients can read.",
+        "description": "Summary of an issue's vulnerabilities and findings.",
         "properties": {
           "affected_resource_count": {
             "anyOf": [
@@ -18129,7 +18129,7 @@
         "type": "object"
       },
       "SuggestedOwner": {
-        "description": "One rule-engine-derived owner candidate for an Issue.\n\nDistinct from ``IssueUser`` (operator-assigned owners) because a suggestion\ncarries the ownership provenance: whether it is a person or a team, which\nownership rule produced it, its confidence, and whether it came from the\nresource itself or an owning ancestor (cluster, account) via the climb.",
+        "description": "An owner that Subimage suggests for an issue, and why.\n\nThe owner is a person or a team. The suggestion comes from an ownership rule\nthat matched the resource, or something that contains it, such as its\ncluster or account.",
         "properties": {
           "avatar_url": {
             "anyOf": [
@@ -18233,7 +18233,7 @@
         "type": "object"
       },
       "SuggestedOwnership": {
-        "description": "Auto-derived ownership for an Issue, written at creation by the assignee\nagent. A candidate is removed when its ownership rule is retired. Kept\nalongside operator ``owners`` (never overwrites them).",
+        "description": "Owners that Subimage suggests when it creates an issue. Suggestions never\nchange the issue's `owners`. When an ownership rule is retired, the candidates\nthat came from it are removed.",
         "properties": {
           "candidates": {
             "description": "Suggested owners, best first. At most 25.",
@@ -33471,7 +33471,7 @@
     },
     "/api/issues/{issue_id}/dispatch": {
       "post": {
-        "description": "Manually dispatch an Issue to one of its configured routes.\n\nBypasses the triage queue and delivers synchronously. Honors the route's\ndestination feature flag and records the external reference on the Issue.\n\nRequired role: operator",
+        "description": "Send an issue to one of its configured routes now.\n\nThe request skips the triage queue and returns after the delivery. If the\ndestination returns a ticket or a message, Subimage records it on the issue.\nAn email or a webhook has none. The route and its destination must be enabled.\n\nRequired role: operator",
         "operationId": "issues_dispatch_issue",
         "parameters": [
           {
@@ -36529,7 +36529,7 @@
     },
     "/api/search": {
       "get": {
-        "description": "Unified full-text search across every indexed entity the caller can read.\n\nReturns a flat list of typed results discriminated by ``type``. Entity\nindexes that are unavailable (non-Valkey cache, not yet backfilled) are\nskipped rather than failing the whole search.\n\nRequired role: viewer",
+        "description": "Search the text of every kind of entity that the caller can read.\n\nReturns one flat list. The `type` of each result says what kind of entity it\nis. If search isn't available for a kind of entity, the results leave that\nkind out and the request still succeeds.\n\nRequired role: viewer",
         "operationId": "search_find_entities",
         "parameters": [
           {
