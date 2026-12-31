@@ -13,7 +13,7 @@ class DerivedJobs:
 
     def list(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> Iterator[models.DerivedJobResponse]:
+    ) -> Iterator[models.DerivedJob]:
         """List the derived jobs in the order a chain runs them. Derived jobs are
         platform work, such as scans, CVE enrichment and attack paths, that runs
         after source configurations ingest.
@@ -32,7 +32,7 @@ class DerivedJobs:
 
     def list_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.DerivedJobsResponse:
+    ) -> models.Page[models.DerivedJob]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -43,12 +43,14 @@ class DerivedJobs:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/configurations/derived-jobs",
-            models.DerivedJobsResponse,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/configurations/derived-jobs",
+                models.Page[models.DerivedJob],
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def list_chains(
@@ -58,7 +60,7 @@ class DerivedJobs:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ChainResponse]:
+    ) -> Iterator[models.DerivedChain]:
         """List derived chains, newest first. A chain runs every derived job once after
         a set of source waves, and names those waves and their configuration runs.
         Source waves that have not started a chain yet lead the first page, so a
@@ -89,7 +91,7 @@ class DerivedJobs:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ChainResponsePage:
+    ) -> models.Page[models.DerivedChain]:
         """Read one page of `list_chains()`, with what else the API says about it.
 
         Required role: viewer
@@ -105,7 +107,7 @@ class DerivedJobs:
         return self._transport.call(
             "GET",
             "/api/derived-jobs/chains",
-            models.ChainResponsePage,
+            models.Page[models.DerivedChain],
             query={"limit": limit, "offset": offset},
             timeout=timeout,
             max_retries=max_retries,
@@ -113,7 +115,7 @@ class DerivedJobs:
 
     def count_running_chains(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.RunningChainsResponse:
+    ) -> models.RunningDerivedChains:
         """Count job waves the jobs list shows as running. An in-flight source batch
         counts as one, and a derived chain still executing counts as one more. A
         pending or finalizing chain counts as finished, matching the list.
@@ -129,7 +131,7 @@ class DerivedJobs:
         return self._transport.call(
             "GET",
             "/api/derived-jobs/chains/running",
-            models.RunningChainsResponse,
+            models.RunningDerivedChains,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -140,7 +142,7 @@ class DerivedJobs:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ChainResponse:
+    ) -> models.DerivedChain:
         """Fetch one derived chain: the configuration runs in the source waves it read,
         and every derived job's outcome in it. A source wave that has not started
         its chain yet returns that in-flight batch. A chain past the history
@@ -158,7 +160,7 @@ class DerivedJobs:
         return self._transport.call(
             "GET",
             "/api/derived-jobs/chains/{wave_id}",
-            models.ChainResponse,
+            models.DerivedChain,
             path_params={"wave_id": wave_id},
             timeout=timeout,
             max_retries=max_retries,

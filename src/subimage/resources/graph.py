@@ -11,11 +11,11 @@ class Graph:
 
     def query(
         self,
-        body: models.GraphQueryRequest,
+        params: models.GraphQueryParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.GraphQueryResponse:
+    ) -> models.GraphQueryResult:
         """Execute a graph-oriented Cypher query with a rewritten RETURN clause.
 
         Required role: member
@@ -23,15 +23,16 @@ class Graph:
         Operation: `POST /api/query/graph`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/query/graph",
-            models.GraphQueryResponse,
-            body=body,
+            models.GraphQueryResult,
+            body=params,
+            reads=True,
             timeout=timeout,
             max_retries=max_retries,
         )

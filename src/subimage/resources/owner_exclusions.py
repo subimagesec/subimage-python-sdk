@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class OwnerExclusions:
@@ -18,7 +18,7 @@ class OwnerExclusions:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.OwnerExclusionResponse]:
+    ) -> Iterator[models.OwnerExclusion]:
         """List the owners that are excluded from every ownership recommendation.
 
         Required role: viewer
@@ -45,7 +45,7 @@ class OwnerExclusions:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerExclusionsResponse:
+    ) -> models.Page[models.OwnerExclusion]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -61,7 +61,7 @@ class OwnerExclusions:
         return self._transport.call(
             "GET",
             "/api/ownership/exclusions",
-            models.OwnerExclusionsResponse,
+            models.Page[models.OwnerExclusion],
             query={"limit": limit, "offset": offset},
             timeout=timeout,
             max_retries=max_retries,
@@ -69,12 +69,12 @@ class OwnerExclusions:
 
     def create(
         self,
-        body: models.OwnerExclusionRequest,
+        params: models.OwnerExclusionCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerExclusionResponse:
+    ) -> models.OwnerExclusion:
         """Exclude an owner from every ownership recommendation, such as an
         organization admin group or a CI bot. Takes effect on the next ownership
         sync. If the owner is already excluded, the request returns 409.
@@ -84,7 +84,7 @@ class OwnerExclusions:
         Operation: `POST /api/ownership/exclusions`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -93,9 +93,9 @@ class OwnerExclusions:
         return self._transport.call(
             "POST",
             "/api/ownership/exclusions",
-            models.OwnerExclusionResponse,
+            models.OwnerExclusion,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -106,7 +106,7 @@ class OwnerExclusions:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerExclusionResponse:
+    ) -> models.OwnerExclusion:
         """Get one owner exclusion.
 
         Required role: viewer
@@ -121,7 +121,7 @@ class OwnerExclusions:
         return self._transport.call(
             "GET",
             "/api/ownership/exclusions/{exclusion_id}",
-            models.OwnerExclusionResponse,
+            models.OwnerExclusion,
             path_params={"exclusion_id": exclusion_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -133,7 +133,7 @@ class OwnerExclusions:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Remove an exclusion. The owner can be recommended again from the next
         ownership sync.
 
@@ -146,10 +146,10 @@ class OwnerExclusions:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/ownership/exclusions/{exclusion_id}",
-            models.MessageResponse,
+            Message,
             path_params={"exclusion_id": exclusion_id},
             timeout=timeout,
             max_retries=max_retries,

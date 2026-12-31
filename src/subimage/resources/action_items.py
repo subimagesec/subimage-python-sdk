@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
 from subimage._transport import Transport
@@ -55,7 +54,7 @@ class ActionItems:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ActionItemSummaryPage:
+    ) -> models.Page[models.ActionItemSummary]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -74,7 +73,7 @@ class ActionItems:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/action-items",
-            models.ActionItemSummaryPage,
+            models.Page[models.ActionItemSummary],
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -87,7 +86,7 @@ class ActionItems:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ActionItemsSummaryResponse:
+    ) -> models.ActionItemTotals:
         """Get stored remediation plan counts. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/action-items/summary`
@@ -102,7 +101,7 @@ class ActionItems:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/action-items/summary",
-            models.ActionItemsSummaryResponse,
+            models.ActionItemTotals,
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -115,7 +114,7 @@ class ActionItems:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ActionItemDetailResponse:
+    ) -> models.ActionItem:
         """Get one stored remediation plan.
 
         CVEs, packages, and images are paged from the sibling endpoints.
@@ -134,7 +133,7 @@ class ActionItems:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/action-items/{service_image}",
-            models.ActionItemDetailResponse,
+            models.ActionItem,
             path_params={"service_image": service_image},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -150,7 +149,7 @@ class ActionItems:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.CVEInfo]:
+    ) -> Iterator[models.ActionItemVulnerability]:
         """List the CVEs an action item addresses. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/action-items/{service_image}/cves`
@@ -186,7 +185,7 @@ class ActionItems:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CVEInfoPage:
+    ) -> models.Page[models.ActionItemVulnerability]:
         """Read one page of `list_vulnerabilities()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/action-items/{service_image}/cves`
@@ -204,7 +203,7 @@ class ActionItems:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/action-items/{service_image}/cves",
-            models.CVEInfoPage,
+            models.Page[models.ActionItemVulnerability],
             path_params={"service_image": service_image},
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -257,7 +256,7 @@ class ActionItems:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.VulnerabilityImagePage:
+    ) -> models.Page[models.VulnerabilityImage]:
         """Read one page of `list_images()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/action-items/{service_image}/images`
@@ -275,7 +274,7 @@ class ActionItems:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/action-items/{service_image}/images",
-            models.VulnerabilityImagePage,
+            models.Page[models.VulnerabilityImage],
             path_params={"service_image": service_image},
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -289,12 +288,12 @@ class ActionItems:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.IssueSummaryResponse]:
+    ) -> Iterator[models.IssueSummary]:
         """List the open and snoozed issues for one remediation plan.
 
         The plan's own service-image issue, plus issues that are not another service
@@ -337,12 +336,12 @@ class ActionItems:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueListResponse:
+    ) -> models.IssuePage:
         """Read one page of `list_issues()`, with what else the API says about it.
 
         The plan's own service-image issue, plus issues that are not another service
@@ -368,7 +367,7 @@ class ActionItems:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/action-items/{service_image}/issues",
-            models.IssueListResponse,
+            models.IssuePage,
             path_params={"service_image": service_image},
             query={
                 "limit": limit,
@@ -426,7 +425,7 @@ class ActionItems:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ActionItemPackagePage:
+    ) -> models.Page[models.ActionItemPackage]:
         """Read one page of `list_packages()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/action-items/{service_image}/packages`
@@ -444,7 +443,7 @@ class ActionItems:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/action-items/{service_image}/packages",
-            models.ActionItemPackagePage,
+            models.Page[models.ActionItemPackage],
             path_params={"service_image": service_image},
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},

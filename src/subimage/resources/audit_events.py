@@ -24,7 +24,7 @@ class AuditEvents:
         action_type: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.AuditEventResponse]:
+    ) -> Iterator[models.AuditEvent]:
         """List audit events for the current tenant, newest first.
 
         Records every mutation, every denial or failure, and declared sensitive
@@ -75,7 +75,7 @@ class AuditEvents:
         action_type: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AuditEventsPageResponse:
+    ) -> models.AuditEventPage:
         """Read one page of `list()`, with what else the API says about it.
 
         Records every mutation, every denial or failure, and declared sensitive
@@ -102,7 +102,7 @@ class AuditEvents:
         return self._transport.call(
             "GET",
             "/api/audit/events",
-            models.AuditEventsPageResponse,
+            models.AuditEventPage,
             query={
                 "limit": limit,
                 "cursor": cursor,

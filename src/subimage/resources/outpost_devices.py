@@ -13,7 +13,7 @@ class OutpostDevices:
 
     def list(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> Iterator[models.Outpost]:
+    ) -> Iterator[models.OutpostDevice]:
         """List the deployment's Tailscale outpost devices and their live status.
 
         Required role: operator
@@ -30,7 +30,7 @@ class OutpostDevices:
 
     def list_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.OutpostsResponse:
+    ) -> models.Page[models.OutpostDevice]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: operator
@@ -41,17 +41,19 @@ class OutpostDevices:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/outposts",
-            models.OutpostsResponse,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/outposts",
+                models.Page[models.OutpostDevice],
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def get_oauth_key(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.OutpostOAuthKeyResponse:
+    ) -> models.OutpostOAuthKey:
         """Reveal the Tailscale OAuth key used to register a new outpost.
 
         Required role: admin
@@ -65,7 +67,7 @@ class OutpostDevices:
         return self._transport.call(
             "GET",
             "/api/outposts/oauth-key",
-            models.OutpostOAuthKeyResponse,
+            models.OutpostOAuthKey,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -78,7 +80,7 @@ class OutpostDevices:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OutpostLogsResponse:
+    ) -> models.OutpostLogs:
         """Fetch a window of an outpost's container logs.
 
         Defaults to the most recent `count` lines. Required role: operator
@@ -95,7 +97,7 @@ class OutpostDevices:
         return self._transport.call(
             "GET",
             "/api/outposts/{outpost_id}/logs",
-            models.OutpostLogsResponse,
+            models.OutpostLogs,
             path_params={"outpost_id": outpost_id},
             query={"count": count, "offset": offset},
             timeout=timeout,

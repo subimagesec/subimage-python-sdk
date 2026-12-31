@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class Credentials:
@@ -19,7 +19,7 @@ class Credentials:
         type_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.CredentialResponse]:
+    ) -> Iterator[models.Credential]:
         """List this tenant's credentials.
 
         Required role: viewer
@@ -52,7 +52,7 @@ class Credentials:
         type_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialResponsePage:
+    ) -> models.Page[models.Credential]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -69,7 +69,7 @@ class Credentials:
         return self._transport.call(
             "GET",
             "/api/credentials",
-            models.CredentialResponsePage,
+            models.Page[models.Credential],
             query={"limit": limit, "offset": offset, "type_id": type_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -77,12 +77,12 @@ class Credentials:
 
     def create(
         self,
-        body: models.CredentialCreateRequest,
+        params: models.CredentialCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialResponse:
+    ) -> models.Credential:
         """Create a credential from a registered type and its secret: either the pasted
         value, which Subimage seals in Vault, or an AWS Secrets Manager reference.
         A type whose check makes one provider call per account returns `verifying`;
@@ -93,7 +93,7 @@ class Credentials:
         Operation: `POST /api/credentials`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -102,9 +102,9 @@ class Credentials:
         return self._transport.call(
             "POST",
             "/api/credentials",
-            models.CredentialResponse,
+            models.Credential,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -115,7 +115,7 @@ class Credentials:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialResponse:
+    ) -> models.Credential:
         """Get one credential.
 
         Required role: viewer
@@ -130,7 +130,7 @@ class Credentials:
         return self._transport.call(
             "GET",
             "/api/credentials/{credential_id}",
-            models.CredentialResponse,
+            models.Credential,
             path_params={"credential_id": credential_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -139,11 +139,11 @@ class Credentials:
     def replace(
         self,
         credential_id: str,
-        body: models.CredentialUpdateRequest,
+        params: models.CredentialReplaceParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialResponse:
+    ) -> models.Credential:
         """Update a credential's name and settings. Omit the secret to keep the one it
         has; a pasted value or an AWS Secrets Manager reference replaces it. A type
         whose check makes one provider call per account returns `verifying`; read the
@@ -155,16 +155,16 @@ class Credentials:
 
         Args:
             credential_id: Opaque credential id.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/credentials/{credential_id}",
-            models.CredentialResponse,
+            models.Credential,
             path_params={"credential_id": credential_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -172,11 +172,11 @@ class Credentials:
     def update(
         self,
         credential_id: str,
-        body: models.CredentialPatchRequest,
+        params: models.CredentialUpdateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialResponse:
+    ) -> models.Credential:
         """Change part of a credential. Fields and settings left out keep their values,
         and a setting sent as null returns to its default. A type whose check makes
         one provider call per account returns `verifying`; read the credential again
@@ -188,16 +188,16 @@ class Credentials:
 
         Args:
             credential_id: Opaque credential id.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/credentials/{credential_id}",
-            models.CredentialResponse,
+            models.Credential,
             path_params={"credential_id": credential_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -208,7 +208,7 @@ class Credentials:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete a credential and release its secret: a value Subimage sealed is
         destroyed, and an AWS Secrets Manager reference is forgotten, never deleted.
         Refused with 409 `credential_in_use` while a configuration binds it; the
@@ -223,10 +223,10 @@ class Credentials:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/credentials/{credential_id}",
-            models.MessageResponse,
+            Message,
             path_params={"credential_id": credential_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -238,7 +238,7 @@ class Credentials:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.CredentialDependentResponse]:
+    ) -> Iterator[models.CredentialDependent]:
         """List the configuration slots bound to a credential. Deleting it is refused
         while any remain.
 
@@ -263,7 +263,7 @@ class Credentials:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialDependentsResponse:
+    ) -> models.Page[models.CredentialDependent]:
         """Read one page of `list_dependents()`, with what else the API says about it.
 
         Required role: viewer
@@ -275,13 +275,15 @@ class Credentials:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/credentials/{credential_id}/dependents",
-            models.CredentialDependentsResponse,
-            path_params={"credential_id": credential_id},
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/credentials/{credential_id}/dependents",
+                models.Page[models.CredentialDependent],
+                path_params={"credential_id": credential_id},
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def remove_installation(
@@ -291,7 +293,7 @@ class Credentials:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialResponse:
+    ) -> models.Credential:
         """Remove one installation from a credential that holds several, such as one
         Slack workspace. Subimage stops minting for it; the app stays installed at
         the provider until someone removes it there. The credential is verified
@@ -312,7 +314,7 @@ class Credentials:
         return self._transport.call(
             "DELETE",
             "/api/credentials/{credential_id}/installations/{installation_id}",
-            models.CredentialResponse,
+            models.Credential,
             path_params={
                 "credential_id": credential_id,
                 "installation_id": installation_id,
@@ -327,7 +329,7 @@ class Credentials:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CredentialResponse:
+    ) -> models.Credential:
         """Verify a credential again with its provider and store what it grants now. A
         provider that refuses the credential marks it needs_reinstall; one that
         accepts it again makes it active. A type whose check makes one provider call
@@ -345,7 +347,7 @@ class Credentials:
         return self._transport.call(
             "POST",
             "/api/credentials/{credential_id}/verify",
-            models.CredentialResponse,
+            models.Credential,
             path_params={"credential_id": credential_id},
             timeout=timeout,
             max_retries=max_retries,

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
 from subimage._transport import Transport
@@ -17,16 +16,16 @@ class Issues:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        state: str | None = None,
+        state: models.IssueState | None = None,
         title: str | None = None,
         owner_email: str | None = None,
-        signal_type: str | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        signal_type: models.SignalType | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.IssueSummaryResponse]:
+    ) -> Iterator[models.IssueSummary]:
         """List Issues for the current tenant.
 
         Under an active scope, an Issue is kept as soon as one of its primary
@@ -74,16 +73,16 @@ class Issues:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        state: str | None = None,
+        state: models.IssueState | None = None,
         title: str | None = None,
         owner_email: str | None = None,
-        signal_type: str | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        signal_type: models.SignalType | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueListResponse:
+    ) -> models.IssuePage:
         """Read one page of `list()`, with what else the API says about it.
 
         Under an active scope, an Issue is kept as soon as one of its primary
@@ -112,7 +111,7 @@ class Issues:
         return self._transport.call(
             "GET",
             "/api/issues",
-            models.IssueListResponse,
+            models.IssuePage,
             query={
                 "limit": limit,
                 "offset": offset,
@@ -130,7 +129,7 @@ class Issues:
 
     def count(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.IssueCountResponse:
+    ) -> models.IssueCounts:
         """Return Issue counts by state for the current tenant.
 
         Required role: viewer
@@ -144,7 +143,7 @@ class Issues:
         return self._transport.call(
             "GET",
             "/api/issues/count",
-            models.IssueCountResponse,
+            models.IssueCounts,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -156,7 +155,7 @@ class Issues:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueDetailResponse:
+    ) -> models.IssueDetails:
         """Return one Issue.
 
         Required role: viewer
@@ -174,7 +173,7 @@ class Issues:
         return self._transport.call(
             "GET",
             "/api/issues/{issue_id}",
-            models.IssueDetailResponse,
+            models.IssueDetails,
             path_params={"issue_id": issue_id},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -184,11 +183,11 @@ class Issues:
     def dispatch(
         self,
         issue_id: str,
-        body: models.IssueDispatchRequest,
+        params: models.IssueDispatchParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueDispatchResponse:
+    ) -> models.IssueDispatch:
         """Manually dispatch an Issue to one of its configured routes.
 
         Bypasses the triage queue and delivers synchronously. Honors the route's
@@ -200,16 +199,16 @@ class Issues:
 
         Args:
             issue_id: Issue id, e.g. ISSUE-42.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/issues/{issue_id}/dispatch",
-            models.IssueDispatchResponse,
+            models.IssueDispatch,
             path_params={"issue_id": issue_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -217,11 +216,11 @@ class Issues:
     def replace_owners(
         self,
         issue_id: str,
-        body: models.IssueOwnersUpdateRequest,
+        params: models.IssueReplaceOwnersParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueResponse:
+    ) -> models.Issue:
         """Replace all owners on an Issue by email.
 
         Required role: operator
@@ -230,16 +229,16 @@ class Issues:
 
         Args:
             issue_id: Issue id, e.g. ISSUE-42.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/issues/{issue_id}/owners",
-            models.IssueResponse,
+            models.Issue,
             path_params={"issue_id": issue_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -305,11 +304,11 @@ class Issues:
     def snooze(
         self,
         issue_id: str,
-        body: models.IssueSnoozeRequest,
+        params: models.IssueSnoozeParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueResponse:
+    ) -> models.Issue:
         """Snooze an Issue, silencing it until manually reopened or the end date passes.
 
         A snoozed Issue is hidden from the default open list and dispatches no
@@ -321,16 +320,16 @@ class Issues:
 
         Args:
             issue_id: Issue id, e.g. ISSUE-42.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/issues/{issue_id}/snooze",
-            models.IssueResponse,
+            models.Issue,
             path_params={"issue_id": issue_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -341,7 +340,7 @@ class Issues:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueResponse:
+    ) -> models.Issue:
         """Reopen a snoozed Issue.
 
         Required role: operator
@@ -356,7 +355,7 @@ class Issues:
         return self._transport.call(
             "DELETE",
             "/api/issues/{issue_id}/snooze",
-            models.IssueResponse,
+            models.Issue,
             path_params={"issue_id": issue_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -365,11 +364,11 @@ class Issues:
     def override_triage_vector(
         self,
         issue_id: str,
-        body: models.TriageVectorOverrideRequest,
+        params: models.IssueOverrideTriageVectorParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueResponse:
+    ) -> models.Issue:
         """Override the triage vector of an Issue and recompute its priority score.
 
         The override is preserved across triage syncs until manually changed.
@@ -380,16 +379,16 @@ class Issues:
 
         Args:
             issue_id: Issue id, e.g. ISSUE-42.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/issues/{issue_id}/triage-vector",
-            models.IssueResponse,
+            models.Issue,
             path_params={"issue_id": issue_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )

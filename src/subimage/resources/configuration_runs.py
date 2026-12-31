@@ -19,7 +19,7 @@ class ConfigurationRuns:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.RunResponse]:
+    ) -> Iterator[models.ConfigurationRun]:
         """List an ingestion configuration's runs, newest first, with each run's
         per-target results.
 
@@ -53,7 +53,7 @@ class ConfigurationRuns:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RunResponsePage:
+    ) -> models.Page[models.ConfigurationRun]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -70,7 +70,7 @@ class ConfigurationRuns:
         return self._transport.call(
             "GET",
             "/api/configurations/{configuration_id}/runs",
-            models.RunResponsePage,
+            models.Page[models.ConfigurationRun],
             path_params={"configuration_id": configuration_id},
             query={"limit": limit, "offset": offset},
             timeout=timeout,
@@ -84,7 +84,7 @@ class ConfigurationRuns:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RunResponse:
+    ) -> models.ConfigurationRun:
         """Fetch one ingestion run and its per-target results. A run past its retention
         window is not found.
 
@@ -101,7 +101,7 @@ class ConfigurationRuns:
         return self._transport.call(
             "GET",
             "/api/configurations/{configuration_id}/runs/{run_id}",
-            models.RunResponse,
+            models.ConfigurationRun,
             path_params={"configuration_id": configuration_id, "run_id": run_id},
             timeout=timeout,
             max_retries=max_retries,

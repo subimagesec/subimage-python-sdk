@@ -21,7 +21,7 @@ class AttackPaths:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.AttackPathSummaryResponse]:
+    ) -> Iterator[models.AttackPathSummary]:
         """List the current attack paths, most critical first.
 
         To list only the paths that reach an asset, set `asset_label` and
@@ -67,7 +67,7 @@ class AttackPaths:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AttackPathsResponse:
+    ) -> models.Page[models.AttackPathSummary]:
         """Read one page of `list()`, with what else the API says about it.
 
         To list only the paths that reach an asset, set `asset_label` and
@@ -93,7 +93,7 @@ class AttackPaths:
         return self._transport.call(
             "GET",
             "/api/attack-paths",
-            models.AttackPathsResponse,
+            models.Page[models.AttackPathSummary],
             query={
                 "limit": limit,
                 "offset": offset,
@@ -107,7 +107,7 @@ class AttackPaths:
 
     def get_security_score(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.SecurityScoreResponse:
+    ) -> models.SecurityScore:
         """Get the tenant's aggregate security score with history.
 
         Required role: viewer
@@ -121,7 +121,7 @@ class AttackPaths:
         return self._transport.call(
             "GET",
             "/api/attack-paths/security-score",
-            models.SecurityScoreResponse,
+            models.SecurityScore,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -133,7 +133,7 @@ class AttackPaths:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AttackPathDetailsResponse:
+    ) -> models.AttackPath:
         """Get one current graph-backed attack path.
 
         A path outside the active scope reads as absent. Required role: viewer
@@ -151,7 +151,7 @@ class AttackPaths:
         return self._transport.call(
             "GET",
             "/api/attack-paths/{attack_path_id}",
-            models.AttackPathDetailsResponse,
+            models.AttackPath,
             path_params={"attack_path_id": attack_path_id},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,

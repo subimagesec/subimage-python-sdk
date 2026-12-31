@@ -11,11 +11,11 @@ class CustomRules:
 
     def create(
         self,
-        body: models.CustomRuleRequest,
+        params: models.CustomRuleParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CustomRuleResponse:
+    ) -> models.CustomRule:
         """Create a custom Rule definition.
 
         Required role: operator
@@ -23,26 +23,26 @@ class CustomRules:
         Operation: `POST /api/findings/custom-rules`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/findings/custom-rules",
-            models.CustomRuleResponse,
-            body=body,
+            models.CustomRule,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def test(
         self,
-        body: models.CustomRuleRequest,
+        params: models.CustomRuleParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CustomRuleTestResponse:
+    ) -> models.CustomRuleTest:
         """Run a draft custom Rule against the current graph without saving it.
 
         Each fact runs read-only through the same detection the findings sync uses,
@@ -56,26 +56,27 @@ class CustomRules:
         Operation: `POST /api/findings/custom-rules/test`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/findings/custom-rules/test",
-            models.CustomRuleTestResponse,
-            body=body,
+            models.CustomRuleTest,
+            body=params,
+            reads=True,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def validate_query(
         self,
-        body: models.ValidateCustomRuleQueryRequest,
+        params: models.CustomRuleValidateQueryParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ValidateCustomRuleQueryResponse:
+    ) -> models.CustomRuleQueryValidation:
         """Validate a custom Rule query.
 
         Required role: operator
@@ -83,15 +84,16 @@ class CustomRules:
         Operation: `POST /api/findings/custom-rules/validate-query`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/findings/custom-rules/validate-query",
-            models.ValidateCustomRuleQueryResponse,
-            body=body,
+            models.CustomRuleQueryValidation,
+            body=params,
+            reads=True,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -102,7 +104,7 @@ class CustomRules:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CustomRuleResponse:
+    ) -> models.CustomRule:
         """Retrieve a custom Rule definition.
 
         Required role: viewer
@@ -117,7 +119,7 @@ class CustomRules:
         return self._transport.call(
             "GET",
             "/api/findings/custom-rules/{rule_id}",
-            models.CustomRuleResponse,
+            models.CustomRule,
             path_params={"rule_id": rule_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -126,29 +128,32 @@ class CustomRules:
     def update(
         self,
         rule_id: str,
-        body: models.CustomRuleRequest,
+        params: models.CustomRuleParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CustomRuleResponse:
+    ) -> models.CustomRule:
         """Update a custom Rule definition.
 
         Required role: operator
+
+        It replaces the whole rule: an optional field that you leave out returns to its
+        default.
 
         Operation: `PUT /api/findings/custom-rules/{rule_id}`
 
         Args:
             rule_id: Identifier of the custom Rule.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/findings/custom-rules/{rule_id}",
-            models.CustomRuleResponse,
+            models.CustomRule,
             path_params={"rule_id": rule_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -159,7 +164,7 @@ class CustomRules:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.DeleteCustomRuleResponse:
+    ) -> models.CustomRuleDeletion:
         """Delete a custom Rule definition.
 
         Graph cleanup and lifecycle logging occur on the next Findings sync.
@@ -176,7 +181,7 @@ class CustomRules:
         return self._transport.call(
             "DELETE",
             "/api/findings/custom-rules/{rule_id}",
-            models.DeleteCustomRuleResponse,
+            models.CustomRuleDeletion,
             path_params={"rule_id": rule_id},
             timeout=timeout,
             max_retries=max_retries,

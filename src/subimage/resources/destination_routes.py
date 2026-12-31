@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from typing import Literal
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class DestinationRoutes:
@@ -15,13 +14,13 @@ class DestinationRoutes:
     def list(
         self,
         *,
-        event_kind: Sequence[Literal["ticket", "notification", "export"]] | None = None,
+        event_kind: Sequence[models.DestinationEventKind] | None = None,
         enabled: bool | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.RouteResponse]:
+    ) -> Iterator[models.DestinationRoute]:
         """List destination routes for the current tenant.
 
         Required role: operator
@@ -53,13 +52,13 @@ class DestinationRoutes:
     def list_page(
         self,
         *,
-        event_kind: Sequence[Literal["ticket", "notification", "export"]] | None = None,
+        event_kind: Sequence[models.DestinationEventKind] | None = None,
         enabled: bool | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RoutesResponse:
+    ) -> models.Page[models.DestinationRoute]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: operator
@@ -79,7 +78,7 @@ class DestinationRoutes:
         return self._transport.call(
             "GET",
             "/api/destinations/routes",
-            models.RoutesResponse,
+            models.Page[models.DestinationRoute],
             query={
                 "event_kind": event_kind,
                 "enabled": enabled,
@@ -92,12 +91,12 @@ class DestinationRoutes:
 
     def create(
         self,
-        body: models.RouteCreate,
+        params: models.DestinationRouteCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RouteResponse:
+    ) -> models.DestinationRoute:
         """Create a destination route for the current tenant.
 
         Required role: operator
@@ -105,7 +104,7 @@ class DestinationRoutes:
         Operation: `POST /api/destinations/routes`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -114,9 +113,9 @@ class DestinationRoutes:
         return self._transport.call(
             "POST",
             "/api/destinations/routes",
-            models.RouteResponse,
+            models.DestinationRoute,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -127,7 +126,7 @@ class DestinationRoutes:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RouteResponse:
+    ) -> models.DestinationRoute:
         """Get one destination route.
 
         Required role: operator
@@ -142,7 +141,7 @@ class DestinationRoutes:
         return self._transport.call(
             "GET",
             "/api/destinations/routes/{route_id}",
-            models.RouteResponse,
+            models.DestinationRoute,
             path_params={"route_id": route_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -151,11 +150,11 @@ class DestinationRoutes:
     def update(
         self,
         route_id: str,
-        body: models.RouteUpdate,
+        params: models.DestinationRouteUpdateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RouteResponse:
+    ) -> models.DestinationRoute:
         """Update a destination route for the current tenant.
 
         Required role: operator
@@ -164,16 +163,16 @@ class DestinationRoutes:
 
         Args:
             route_id: Identifier of the destination route.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/destinations/routes/{route_id}",
-            models.RouteResponse,
+            models.DestinationRoute,
             path_params={"route_id": route_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -184,7 +183,7 @@ class DestinationRoutes:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete a destination route for the current tenant.
 
         Required role: operator
@@ -196,10 +195,10 @@ class DestinationRoutes:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/destinations/routes/{route_id}",
-            models.MessageResponse,
+            Message,
             path_params={"route_id": route_id},
             timeout=timeout,
             max_retries=max_retries,

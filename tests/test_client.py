@@ -118,12 +118,54 @@ def test_patch_sends_only_the_fields_that_the_caller_set(
     with pytest.raises(subimage.APIError):
         client.configurations.update(
             "configuration-1",
-            models.ConfigurationPatchRequest(outpost_id=None, enabled=True),
+            models.ConfigurationUpdateParams(outpost_id=None, enabled=True),
         )
 
     [request] = api.requests
     assert request.method == "PATCH"
     assert request.body == {"outpost_id": None, "enabled": True}
+
+
+def test_none_is_sent_only_where_it_means_something(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [refusal(404, "not_found")]
+
+    with pytest.raises(subimage.APIError):
+        client.configurations.update(
+            "configuration-1",
+            models.ConfigurationUpdateParams(
+                enabled=None,
+                target_outpost_ids=None,
+                bindings=[models.BindingParams(slot="main", credential_id=None)],
+            ),
+        )
+    with pytest.raises(subimage.APIError):
+        client.credentials.replace(
+            "credential-1", models.CredentialReplaceParams(name=None, state={"a": None})
+        )
+
+    assert [request.body for request in api.requests] == [
+        {"target_outpost_ids": None, "bindings": [{"slot": "main"}]},
+        {"name": None, "state": {"a": None}},
+    ]
+
+
+def test_a_variant_of_a_union_says_which_one_it_is(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [refusal(404, "not_found")]
+    target = models.AKSClusterTarget(resource_id="/subscriptions/example")
+
+    with pytest.raises(subimage.APIError):
+        client.outposts.update(
+            "outpost-1", models.OutpostUpdateParams(hostname="example", target=target)
+        )
+
+    assert api.requests[0].body == {
+        "hostname": "example",
+        "target": {"kind": "aks_cluster", "resource_id": "/subscriptions/example"},
+    }
 
 
 def test_a_path_value_stays_in_its_own_segment(

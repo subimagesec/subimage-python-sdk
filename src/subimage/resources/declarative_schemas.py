@@ -11,11 +11,11 @@ class DeclarativeSchemas:
 
     def validate(
         self,
-        body: models.ValidateSchemaRequest,
+        params: models.DeclarativeSchemaValidateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ValidateSchemaResponse:
+    ) -> models.DeclarativeSchemaValidation:
         """Validate a declarative schema configuration before saving.
 
         Reads the schema as the sync would and checks its structure, without saving
@@ -33,15 +33,16 @@ class DeclarativeSchemas:
         Operation: `POST /api/declarative-schema/validate`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/declarative-schema/validate",
-            models.ValidateSchemaResponse,
-            body=body,
+            models.DeclarativeSchemaValidation,
+            body=params,
+            reads=True,
             timeout=timeout,
             max_retries=max_retries,
         )

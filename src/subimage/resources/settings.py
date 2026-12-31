@@ -11,7 +11,7 @@ class Settings:
 
     def get_analysis(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.AnalysisSettingsResponse:
+    ) -> models.AnalysisSettings:
         """The custom Cypher queries the analysis job runs after each wave's sources.
 
         Analysis runs only when one query is not blank. Required role: viewer
@@ -25,18 +25,18 @@ class Settings:
         return self._transport.call(
             "GET",
             "/api/analysis",
-            models.AnalysisSettingsResponse,
+            models.AnalysisSettings,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def update_analysis(
         self,
-        body: models.AnalysisSettingsUpdate,
+        params: models.AnalysisSettingsParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AnalysisSettingsResponse:
+    ) -> models.AnalysisSettings:
         """Replace the custom analysis queries. Applies from the next wave.
 
         Each query needs one MATCH clause and one MERGE clause. Required role: admin
@@ -44,22 +44,22 @@ class Settings:
         Operation: `PATCH /api/analysis`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/analysis",
-            models.AnalysisSettingsResponse,
-            body=body,
+            models.AnalysisSettings,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def get_attack_paths(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.AttackPathSettingsResponse:
+    ) -> models.AttackPathSettings:
         """The tenant's attack-path compute settings.
 
         Required role: viewer
@@ -73,18 +73,18 @@ class Settings:
         return self._transport.call(
             "GET",
             "/api/attack-path-settings",
-            models.AttackPathSettingsResponse,
+            models.AttackPathSettings,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def update_attack_paths(
         self,
-        body: models.AttackPathSettingsUpdate,
+        params: models.AttackPathSettingsParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AttackPathSettingsResponse:
+    ) -> models.AttackPathSettings:
         """Replace the tenant's attack-path compute settings. A null field takes the
         deployment default. Applies from the next attack-path run.
 
@@ -93,22 +93,22 @@ class Settings:
         Operation: `PUT /api/attack-path-settings`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/attack-path-settings",
-            models.AttackPathSettingsResponse,
-            body=body,
+            models.AttackPathSettings,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def get_ontology(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.OntologySettingsResponse:
+    ) -> models.OntologySettings:
         """The mapping keys that may create canonical User and Device nodes.
 
         Empty lists mean every mapped module may create those nodes.
@@ -124,18 +124,18 @@ class Settings:
         return self._transport.call(
             "GET",
             "/api/ontology",
-            models.OntologySettingsResponse,
+            models.OntologySettings,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def update_ontology(
         self,
-        body: models.OntologySettingsUpdate,
+        params: models.OntologySettingsParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OntologySettingsResponse:
+    ) -> models.OntologySettings:
         """Replace the mapping keys that may create canonical User and Device nodes.
 
         Empty lists mean every mapped module may create those nodes. Unknown keys
@@ -144,22 +144,22 @@ class Settings:
         Operation: `PATCH /api/ontology`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/ontology",
-            models.OntologySettingsResponse,
-            body=body,
+            models.OntologySettings,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def get_ai(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.AIConfigResponse:
+    ) -> models.AISettings:
         """Get AI configuration for the current tenant.
 
         Required role: member
@@ -173,18 +173,18 @@ class Settings:
         return self._transport.call(
             "GET",
             "/api/tenant/ai-config",
-            models.AIConfigResponse,
+            models.AISettings,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def update_ai(
         self,
-        body: models.AIConfigRequest,
+        params: models.AISettingsParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AIConfigResponse:
+    ) -> models.AISettings:
         """Update AI configuration for the current tenant.
 
         Performs a partial merge: only fields present in the request are updated.
@@ -194,22 +194,22 @@ class Settings:
         Operation: `PUT /api/tenant/ai-config`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/tenant/ai-config",
-            models.AIConfigResponse,
-            body=body,
+            models.AISettings,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def get_analyst_agent(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.AnalystAgentConfig:
+    ) -> models.AnalystAgentSettings:
         """Get analyst-agent configuration for the current tenant.
 
         Required role: member
@@ -223,41 +223,44 @@ class Settings:
         return self._transport.call(
             "GET",
             "/api/tenant/analyst-agent-config",
-            models.AnalystAgentConfig,
+            models.AnalystAgentSettings,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def update_analyst_agent(
         self,
-        body: models.AnalystAgentConfigRequest,
+        params: models.AnalystAgentSettingsParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AnalystAgentConfig:
+    ) -> models.AnalystAgentSettings:
         """Update analyst-agent configuration for the current tenant.
 
         Required role: admin
 
+        It replaces the whole configuration: a field that you leave out returns to its
+        default.
+
         Operation: `PUT /api/tenant/analyst-agent-config`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/tenant/analyst-agent-config",
-            models.AnalystAgentConfig,
-            body=body,
+            models.AnalystAgentSettings,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def get_ip_allowlist(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.IpAllowlistResponse:
+    ) -> models.IPAllowlist:
         """Get the networks people may reach this deployment from.
 
         Required role: admin
@@ -271,25 +274,25 @@ class Settings:
         return self._transport.call(
             "GET",
             "/api/tenant/ip-allowlist",
-            models.IpAllowlistResponse,
+            models.IPAllowlist,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def update_ip_allowlist(
         self,
-        body: models.IpAllowlistRequest,
+        params: models.IPAllowlistParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IpAllowlistResponse:
+    ) -> models.IPAllowlist:
         """Replace the networks people may reach this deployment from.
 
         While the allowlist is on, sign-ins from any other address are refused,
         including sessions that are already open. Turning it on with no addresses
         is rejected, and so is removing the last address. API keys are not restricted.
 
-        Send the ``updated_at`` of the allowlist you read as ``expected_updated_at``.
+        Send the `updated_at` of the allowlist you read as `expected_updated_at`.
         The save returns 409 if the allowlist changed in between.
 
         Required role: admin
@@ -297,22 +300,22 @@ class Settings:
         Operation: `PUT /api/tenant/ip-allowlist`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/tenant/ip-allowlist",
-            models.IpAllowlistResponse,
-            body=body,
+            models.IPAllowlist,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def get_scans(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.ScanConfig:
+    ) -> models.ScanSettings:
         """Get image-scanning settings for the current tenant.
 
         Required role: member
@@ -326,18 +329,18 @@ class Settings:
         return self._transport.call(
             "GET",
             "/api/tenant/scan-config",
-            models.ScanConfig,
+            models.ScanSettings,
             timeout=timeout,
             max_retries=max_retries,
         )
 
     def update_scans(
         self,
-        body: models.ScanConfigRequest,
+        params: models.ScanSettingsParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScanConfig:
+    ) -> models.ScanSettings:
         """Update image-scanning settings for the current tenant.
 
         Turning on `verify_credentials` makes secret scanning sign in to each issuing
@@ -345,18 +348,21 @@ class Settings:
 
         Required role: admin
 
+        It replaces the whole configuration: a field that you leave out returns to its
+        default.
+
         Operation: `PUT /api/tenant/scan-config`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/tenant/scan-config",
-            models.ScanConfig,
-            body=body,
+            models.ScanSettings,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )

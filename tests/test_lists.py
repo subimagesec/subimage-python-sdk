@@ -73,3 +73,23 @@ def test_the_audit_log_continues_after_an_empty_page(
 
     assert list(client.audit_events.list()) == []
     assert [request.query for request in api.requests] == [[], [("cursor", "second")]]
+
+
+def test_a_page_has_the_total_and_what_else_the_api_counts(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [
+        Answer(body={"items": [], "total_count": 7, "metadata": {"open_count": 5}})
+    ]
+
+    issues = client.issues.list_page()
+
+    assert (issues.total, issues.open_count, issues.closed_count) == (7, 5, 0)
+
+
+def test_a_list_without_pages_counts_its_items(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [Answer(body={"items": [{"username": "reader"}]})]
+
+    assert client.neo4j_users.list_page().total == 1

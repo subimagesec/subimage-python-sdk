@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class Findings:
@@ -20,7 +20,7 @@ class Findings:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.SubImageArchivedFindingResponse]:
+    ) -> Iterator[models.RemediatedFinding]:
         """List remediated graph-backed Finding occurrences for one Rule.
 
         Required role: viewer
@@ -58,7 +58,7 @@ class Findings:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RuleHistoryPageResponse:
+    ) -> models.Page[models.RemediatedFinding]:
         """Read one page of `list_remediated()`, with what else the API says about it.
 
         Required role: viewer
@@ -78,7 +78,7 @@ class Findings:
         return self._transport.call(
             "GET",
             "/api/findings/details/{rule_id}/history",
-            models.RuleHistoryPageResponse,
+            models.Page[models.RemediatedFinding],
             path_params={"rule_id": rule_id},
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -96,11 +96,11 @@ class Findings:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.SubImageFindingResponse]:
+    ) -> Iterator[models.Finding]:
         """Paginated graph-backed Findings for a Rule.
 
-        Set ``accepted=true`` to page only risk-accepted findings,
-        ``accepted=false`` for active ones, or omit the param to page both.
+        Set `accepted=true` to page only risk-accepted findings,
+        `accepted=false` for active ones, or omit the param to page both.
 
         Required role: viewer
 
@@ -140,11 +140,11 @@ class Findings:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RuleResultsPageResponse:
+    ) -> models.Page[models.Finding]:
         """Read one page of `list()`, with what else the API says about it.
 
-        Set ``accepted=true`` to page only risk-accepted findings,
-        ``accepted=false`` for active ones, or omit the param to page both.
+        Set `accepted=true` to page only risk-accepted findings,
+        `accepted=false` for active ones, or omit the param to page both.
 
         Required role: viewer
 
@@ -164,7 +164,7 @@ class Findings:
         return self._transport.call(
             "GET",
             "/api/findings/details/{rule_id}/results",
-            models.RuleResultsPageResponse,
+            models.Page[models.Finding],
             path_params={"rule_id": rule_id},
             query={"limit": limit, "offset": offset, "accepted": accepted},
             headers={"X-Scope-Id": scope_id},
@@ -175,11 +175,11 @@ class Findings:
     def set_acceptances(
         self,
         rule_id: str,
-        body: models.BatchSetFindingAcceptanceRequest,
+        params: models.FindingSetAcceptancesParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.UpdateFindingAcceptanceResponse:
+    ) -> models.FindingAcceptances:
         """Accept the risk of several findings of a rule, or end their acceptance.
 
         `results` says for each finding whether it changed, so a request can succeed
@@ -191,16 +191,16 @@ class Findings:
 
         Args:
             rule_id: Identifier of the finding Rule.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/findings/details/{rule_id}/results/batch-set-acceptance",
-            models.UpdateFindingAcceptanceResponse,
+            models.FindingAcceptances,
             path_params={"rule_id": rule_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -213,7 +213,7 @@ class Findings:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RiskAcceptanceResponse:
+    ) -> models.RiskAcceptance:
         """Get the accepted risk of a finding. Returns 404 when the risk isn't accepted.
 
         Required role: viewer
@@ -232,7 +232,7 @@ class Findings:
         return self._transport.call(
             "GET",
             "/api/findings/details/{rule_id}/results/{finding_id}/acceptance",
-            models.RiskAcceptanceResponse,
+            models.RiskAcceptance,
             path_params={"rule_id": rule_id, "finding_id": finding_id},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -243,11 +243,11 @@ class Findings:
         self,
         rule_id: str,
         finding_id: str,
-        body: models.RiskAcceptanceRequest,
+        params: models.RiskAcceptanceParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RiskAcceptanceResponse:
+    ) -> models.RiskAcceptance:
         """Accept the risk of a finding. A second call replaces the reason and the end
         date.
 
@@ -258,16 +258,16 @@ class Findings:
         Args:
             rule_id: Identifier of the finding Rule.
             finding_id: Identifier of the finding.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/findings/details/{rule_id}/results/{finding_id}/acceptance",
-            models.RiskAcceptanceResponse,
+            models.RiskAcceptance,
             path_params={"rule_id": rule_id, "finding_id": finding_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -279,7 +279,7 @@ class Findings:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """End the acceptance of a finding's risk.
 
         Required role: operator
@@ -293,10 +293,10 @@ class Findings:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/findings/details/{rule_id}/results/{finding_id}/acceptance",
-            models.MessageResponse,
+            Message,
             path_params={"rule_id": rule_id, "finding_id": finding_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -308,7 +308,7 @@ class Findings:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FindingsExportResponse:
+    ) -> models.FindingsExport:
         """Export every rule with all of its findings and history, as one document.
 
         The export follows the active scope. To read one rule at a time, use the
@@ -328,7 +328,7 @@ class Findings:
         return self._transport.call(
             "GET",
             "/api/findings/exports/current",
-            models.FindingsExportResponse,
+            models.FindingsExport,
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
             max_retries=max_retries,

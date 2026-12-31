@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class M2MApplications:
@@ -18,7 +18,7 @@ class M2MApplications:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.WorkOSApplicationResponse]:
+    ) -> Iterator[models.M2MApplication]:
         """List the tenant's M2M applications and their roles.
 
         Required role: admin
@@ -45,7 +45,7 @@ class M2MApplications:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.WorkOSApplicationsResponse:
+    ) -> models.Page[models.M2MApplication]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: admin
@@ -61,7 +61,7 @@ class M2MApplications:
         return self._transport.call(
             "GET",
             "/api/api-keys/applications",
-            models.WorkOSApplicationsResponse,
+            models.Page[models.M2MApplication],
             query={"limit": limit, "offset": offset},
             timeout=timeout,
             max_retries=max_retries,
@@ -69,12 +69,12 @@ class M2MApplications:
 
     def create(
         self,
-        body: models.CreateWorkOSApplicationRequest,
+        params: models.M2MApplicationCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.WorkOSApplicationResponse:
+    ) -> models.M2MApplication:
         """Create an M2M application, which calls the API with its own credentials.
 
         Store `client_secret`, because no later response has it. It is null when you
@@ -86,7 +86,7 @@ class M2MApplications:
         Operation: `POST /api/api-keys/applications`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -95,9 +95,9 @@ class M2MApplications:
         return self._transport.call(
             "POST",
             "/api/api-keys/applications",
-            models.WorkOSApplicationResponse,
+            models.M2MApplication,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             shown_once="client_secret",
             timeout=timeout,
             max_retries=max_retries,
@@ -109,7 +109,7 @@ class M2MApplications:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.WorkOSApplicationResponse:
+    ) -> models.M2MApplication:
         """Get one M2M application and its role. Its secret is not returned.
 
         Required role: admin
@@ -124,7 +124,7 @@ class M2MApplications:
         return self._transport.call(
             "GET",
             "/api/api-keys/applications/{app_id}",
-            models.WorkOSApplicationResponse,
+            models.M2MApplication,
             path_params={"app_id": app_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -133,11 +133,11 @@ class M2MApplications:
     def update(
         self,
         app_id: str,
-        body: models.UpdateWorkOSApplicationRequest,
+        params: models.M2MApplicationUpdateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.WorkOSApplicationResponse:
+    ) -> models.M2MApplication:
         """Change the role, name, or description of an M2M application.
 
         Required role: admin
@@ -146,16 +146,16 @@ class M2MApplications:
 
         Args:
             app_id: ID of the application.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/api-keys/applications/{app_id}",
-            models.WorkOSApplicationResponse,
+            models.M2MApplication,
             path_params={"app_id": app_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -166,7 +166,7 @@ class M2MApplications:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete an M2M application. Its credentials stop working.
 
         Required role: admin
@@ -178,10 +178,10 @@ class M2MApplications:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/api-keys/applications/{app_id}",
-            models.MessageResponse,
+            Message,
             path_params={"app_id": app_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -193,7 +193,7 @@ class M2MApplications:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.WorkOSApplicationResponse:
+    ) -> models.M2MApplication:
         """Replace the client secret of an M2M application.
         The response is the only one that has the new `client_secret`, so store it.
 
@@ -209,7 +209,7 @@ class M2MApplications:
         return self._transport.call(
             "POST",
             "/api/api-keys/applications/{app_id}/rotate",
-            models.WorkOSApplicationResponse,
+            models.M2MApplication,
             path_params={"app_id": app_id},
             timeout=timeout,
             max_retries=max_retries,

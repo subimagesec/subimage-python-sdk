@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
 from subimage._transport import Transport
@@ -20,11 +19,11 @@ class OwnerRecommendations:
         resource_label: str | None = None,
         resource_id: str | None = None,
         owner_ref: str | None = None,
-        state: Literal["accepted", "suggested"] | None = None,
-        confidence: Literal["MEDIUM", "HIGH", "CERTAIN"] | None = None,
+        state: models.OwnerRecommendationState | None = None,
+        confidence: models.OwnerConfidence | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.OwnerRecommendationResponse]:
+    ) -> Iterator[models.OwnerRecommendation]:
         """Export the owners of every resource: each candidate owner with its
         confidence, evidence type, evidence references, and the decision a person
         made about it. Page through the result to export all of it. Rejected owners
@@ -68,11 +67,11 @@ class OwnerRecommendations:
         resource_label: str | None = None,
         resource_id: str | None = None,
         owner_ref: str | None = None,
-        state: Literal["accepted", "suggested"] | None = None,
-        confidence: Literal["MEDIUM", "HIGH", "CERTAIN"] | None = None,
+        state: models.OwnerRecommendationState | None = None,
+        confidence: models.OwnerConfidence | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerRecommendationsResponse:
+    ) -> models.Page[models.OwnerRecommendation]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -93,7 +92,7 @@ class OwnerRecommendations:
         return self._transport.call(
             "GET",
             "/api/ownership/recommendations",
-            models.OwnerRecommendationsResponse,
+            models.Page[models.OwnerRecommendation],
             query={
                 "limit": limit,
                 "offset": offset,

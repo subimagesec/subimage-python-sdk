@@ -45,7 +45,7 @@ Each operation in the [API reference](https://docs.subimage.io/api) has a method
 The arguments of a method are, in this order:
 
 - The values in the path, such as an ID.
-- `body`, a model from `subimage.models`, if the operation takes one.
+- `params`, a model from `subimage.models`, if the operation takes one.
 - Named arguments for the filters and the options. Each method also takes `timeout` and `max_retries`, which replace the settings of the client.
 
 This program creates a scope, and then changes only its name:
@@ -56,7 +56,7 @@ from subimage import models
 
 with subimage.Client() as client:
     scope = client.scopes.create(
-        models.ScopeCreateRequest(
+        models.ScopeCreateParams(
             name="Payments",
             filter=models.ScopeFilter(
                 conditions=[
@@ -65,12 +65,14 @@ with subimage.Client() as client:
             ),
         )
     )
-    client.scopes.update(scope.slug, models.ScopeUpdateRequest(name="Payments team"))
+    client.scopes.update(scope.slug, models.ScopeUpdateParams(name="Payments team"))
 ```
 
 Replace `NAMESPACE_ID` with the ID of a namespace in your inventory.
 
-A `PATCH` operation, such as `client.scopes.update()`, keeps the value of a field that you leave out. A field that you set to `None` is sent as `null`.
+A `PATCH` operation, such as `client.scopes.update()`, keeps the value of a field that you leave out. For most fields, `None` is the same as leaving the field out. For a few, such as `outpost_id` of `ConfigurationUpdateParams`, `None` removes the value. The documentation of each of those fields says so.
+
+An item's own ID is `id`, such as `scope.id`. The [Go SDK](https://github.com/subimagesec/subimage-go-sdk) has the same names for its methods, types, and fields.
 
 ### Read a list
 
@@ -78,7 +80,7 @@ A method that starts with `list` reads every page while you loop over it. To rea
 
 ```python
 page = client.issues.list_page(state="open", limit=10)
-print(f"{len(page.items)} of {page.total_count}")
+print(f"{len(page.items)} of {page.total}")
 ```
 
 ### Read a secret

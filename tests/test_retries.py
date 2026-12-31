@@ -12,7 +12,7 @@ from subimage import models
 NO_SCOPES = Answer(body={"items": [], "limit": 100, "offset": 0, "total_count": 0})
 UNAVAILABLE = Answer(503, "Service Unavailable", content_type="text/plain")
 SAVED = Answer(body={"success": True, "message": "Saved."})
-SCOPE = models.ScopeCreateRequest(
+SCOPE = models.ScopeCreateParams(
     name="Example", filter=models.ScopeFilter(conditions=[])
 )
 KEY = "Idempotency-Key"
@@ -91,7 +91,7 @@ def test_a_create_whose_secret_was_lost_says_so_and_gives_the_item(
     ]
 
     with pytest.raises(subimage.SecretLostError) as error:
-        client.neo4j_users.create(models.CreateNeo4jUserRequest(username="reader"))
+        client.neo4j_users.create(models.Neo4jUserCreateParams(username="reader"))
 
     assert error.value.item.username == "reader"
     assert error.value.may_have_applied
@@ -104,10 +104,34 @@ def test_a_change_without_a_key_is_not_repeated(
     api.answers = [answer]
 
     with pytest.raises(subimage.SubimageError) as error:
-        client.scopes.update("scope-1", models.ScopeUpdateRequest(name="New"))
+        client.scopes.update("scope-1", models.ScopeUpdateParams(name="New"))
 
     assert len(api.requests) == 1
     assert error.value.may_have_applied
+
+
+@pytest.mark.parametrize("answer", [UNAVAILABLE, Answer(hang_up=True)])
+def test_a_post_that_only_reads_is_repeated(
+    api: FakeSubimage, client: subimage.Client, answer: Answer
+) -> None:
+    api.answers = [answer]
+
+    with pytest.raises(subimage.SubimageError) as error:
+        client.graph.query(models.GraphQueryParams(query="RETURN 1"))
+
+    assert len(api.requests) == 4
+    assert not error.value.may_have_applied
+
+
+def test_a_read_with_an_unreadable_answer_changed_nothing(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [Answer(body={"items": "none"})]
+
+    with pytest.raises(subimage.APIError) as error:
+        client.scopes.list_page()
+
+    assert not error.value.may_have_applied
 
 
 def test_a_change_that_was_refused_for_now_is_repeated(
@@ -116,7 +140,7 @@ def test_a_change_that_was_refused_for_now_is_repeated(
     api.answers = [refusal(429, "rate_limited"), refusal(400, "no")]
 
     with pytest.raises(subimage.APIError) as error:
-        client.scopes.update("scope-1", models.ScopeUpdateRequest(name="New"))
+        client.scopes.update("scope-1", models.ScopeUpdateParams(name="New"))
 
     assert len(api.requests) == 2
     assert not error.value.may_have_applied

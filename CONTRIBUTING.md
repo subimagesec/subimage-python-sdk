@@ -17,18 +17,22 @@ Use invented names, such as `example`, and the account ID `123456789012`.
 
 You need [uv](https://docs.astral.sh/uv/). To check a change before you open a pull request, run `make check`. It lints, checks types, runs the tests, and builds the package. The tests call a fake API that they start themselves. To scan the Git history for secrets, run `make secrets`, which needs Go.
 
-Two parts of the SDK are generated from Subimage's public API specification, so don't edit them:
+`tools/generate.py` writes two parts of the SDK from Subimage's public API specification, so don't edit them:
 
-- `src/subimage/models.py`, by [datamodel-code-generator](https://github.com/datamodel-code-generator/datamodel-code-generator).
-- `src/subimage/resources`, by `tools/generate.py`.
+- `src/subimage/models.py`, which has the types.
+- `src/subimage/resources`, which has the methods.
 
 To generate them again, run `make generate`. To copy the current specification first, run `make update-spec`. The generator leaves out deprecated operations, parameters, and fields.
 
-The names of the methods are in `tools/names.txt`, which the Subimage SDKs share. If a new operation has no name there, the generator leaves it out, and CI fails. To add it, write `METHOD=OPERATION_ID` on the line of its service, and run `make generate`.
+The names of the methods, the types, and the fields are in `tools/names.txt`, which is an exact copy of `api/names.txt` in the [Go SDK](https://github.com/subimagesec/subimage-go-sdk). If the specification has something that the file doesn't name, the generator stops, and says what to decide. To decide it, follow these steps:
+
+1. Add the name to `api/names.txt` in the Go SDK. The comments in the file say how. Merge that change first.
+1. Copy the file to `tools/names.txt`, and run `make generate`.
+1. Run `make compare-sdks GO_SDK=PATH`, which lists each public name that the two SDKs don't share. Replace `PATH` with the path of your checkout of the Go SDK.
 
 ## Keep the SDK current
 
-The **Update** workflow runs every day. It copies the current specification, generates the SDK, and keeps one pull request open for the changes. It fails when `main` calls an operation that Subimage deprecated or removed.
+The **Update** workflow runs every day. It copies the current specification, generates the SDK, and keeps one pull request open for the changes. It fails when `main` calls an operation that Subimage deprecated or removed, or when the API has something new that `tools/names.txt` doesn't name.
 
 A GitHub App opens the pull request, because GitHub doesn't run CI on a pull request that a workflow opens with its own token. To set up the app, install one that can write contents and pull requests, and then add the `UPDATE_APP_ID` variable and the `UPDATE_APP_PRIVATE_KEY` secret. Without the app, the workflow pushes the branch, and then fails with a link that opens the pull request. If the pull request is already open, the workflow updates it and warns that CI didn't run. To run CI, close the pull request and reopen it.
 

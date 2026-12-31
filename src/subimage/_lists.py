@@ -1,18 +1,19 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Sequence
-from typing import Protocol, TypeVar
+from typing import Any, Protocol, TypeVar
 
-T_co = TypeVar("T_co", covariant=True)
+from subimage._model import Page
+
 T = TypeVar("T")
+AnyPage = TypeVar("AnyPage", bound=Page[Any])
+T_co = TypeVar("T_co", covariant=True)
 
 
-class Page(Protocol[T_co]):
+class CursorPage(Protocol[T_co]):
     @property
     def items(self) -> Sequence[T_co]: ...
 
-
-class CursorPage(Page[T_co], Protocol[T_co]):
     @property
     def next_cursor(self) -> str | None: ...
 
@@ -24,8 +25,7 @@ def by_offset(read: Callable[[int], Page[T]], start: int | None) -> Iterator[T]:
         yield from page.items
         offset += len(page.items)
         # A few lists don't say how many items there are. They end at an empty page.
-        total = getattr(page, "total_count", None)
-        if not page.items or (total is not None and offset >= total):
+        if not page.items or (page.total is not None and offset >= page.total):
             return
 
 
@@ -40,6 +40,12 @@ def by_cursor(
         cursor = page.next_cursor
         if not cursor:
             return
+
+
+def counted(page: AnyPage) -> AnyPage:
+    """Fill in the total of a list that the API doesn't split into pages."""
+    page.total = len(page.items)
+    return page
 
 
 def whole(read: Callable[[], Page[T]]) -> Iterator[T]:

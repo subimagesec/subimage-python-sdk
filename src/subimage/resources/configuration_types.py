@@ -13,7 +13,7 @@ class ConfigurationTypes:
 
     def list(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> Iterator[models.ConfigurationTypeSummaryResponse]:
+    ) -> Iterator[models.ConfigurationType]:
         """List configuration types, the access each one requires, and the trigger types
         that schedule them. A type's settings form comes from its own form route.
 
@@ -31,7 +31,7 @@ class ConfigurationTypes:
 
     def list_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.ConfigurationTypeListResponse:
+    ) -> models.ConfigurationTypePage:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -42,12 +42,14 @@ class ConfigurationTypes:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/configurations/types",
-            models.ConfigurationTypeListResponse,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/configurations/types",
+                models.ConfigurationTypePage,
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def get_form(
@@ -56,7 +58,7 @@ class ConfigurationTypes:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationTypeFormResponse:
+    ) -> models.ConfigurationTypeForm:
         """Get one configuration type's settings as a JSON Schema and as form fields.
 
         Required role: viewer
@@ -71,7 +73,7 @@ class ConfigurationTypes:
         return self._transport.call(
             "GET",
             "/api/configurations/types/{type_id}/form",
-            models.ConfigurationTypeFormResponse,
+            models.ConfigurationTypeForm,
             path_params={"type_id": type_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -83,7 +85,7 @@ class ConfigurationTypes:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.WaveResponse:
+    ) -> models.Wave:
         """Start a manual wave of one configuration type. Every enabled configuration
         of the type whose setup is complete runs under one wave. While the type's
         previous wave, or a wave of a type it follows, is still running, the wave
@@ -93,6 +95,9 @@ class ConfigurationTypes:
         runs nothing, and that URL returns 404.
 
         Required role: admin
+
+        In this SDK, `client.derived_jobs.get_chain()` reads how the wave ends. Pass it
+        the ID of the wave. A scan has nothing to read.
 
         Operation: `POST /api/configurations/types/{type_id}/runs`
 
@@ -104,7 +109,7 @@ class ConfigurationTypes:
         return self._transport.call(
             "POST",
             "/api/configurations/types/{type_id}/runs",
-            models.WaveResponse,
+            models.Wave,
             path_params={"type_id": type_id},
             timeout=timeout,
             max_retries=max_retries,

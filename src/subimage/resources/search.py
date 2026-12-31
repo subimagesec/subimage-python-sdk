@@ -12,14 +12,14 @@ class Search:
     def find(
         self,
         *,
-        q: str,
+        query: str,
         limit: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.SearchResponse:
+    ) -> models.SearchResults:
         """Unified full-text search across every indexed entity the caller can read.
 
-        Returns a flat list of typed results discriminated by ``type``. Entity
+        Returns a flat list of typed results discriminated by `type`. Entity
         indexes that are unavailable (non-Valkey cache, not yet backfilled) are
         skipped rather than failing the whole search.
 
@@ -28,7 +28,7 @@ class Search:
         Operation: `GET /api/search`
 
         Args:
-            q: Search text (Command+K palette)
+            query: Search text (Command+K palette)
             limit: Max matches per entity type. Defaults to 20.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
@@ -36,8 +36,8 @@ class Search:
         return self._transport.call(
             "GET",
             "/api/search",
-            models.SearchResponse,
-            query={"q": q, "limit": limit},
+            models.SearchResults,
+            query={"q": query, "limit": limit},
             timeout=timeout,
             max_retries=max_retries,
         )
