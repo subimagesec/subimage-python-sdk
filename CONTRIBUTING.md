@@ -34,6 +34,11 @@ A GitHub App opens the pull request, because GitHub doesn't run CI on a pull req
 
 ## Release a version
 
+Before the first release, set up the following once:
+
+- A `release` environment in this repository, with a required reviewer.
+- A trusted publisher for `subimage` on PyPI, with this repository, the workflow `release.yml`, and the environment `release`.
+
 To release a version, follow these steps:
 
 1. Set the version with `uv version VERSION`, and merge the change. Replace `VERSION` with the new version, such as `0.2.0`.
