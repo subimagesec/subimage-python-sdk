@@ -25,3 +25,9 @@ Two parts of the SDK are generated from Subimage's public API specification, so 
 To generate them again, run `make generate`. To copy the current specification first, run `make update-spec`. The generator leaves out deprecated operations, parameters, and fields.
 
 The names of the methods are in `tools/names.txt`, which the Subimage SDKs share. If a new operation has no name there, the generator leaves it out, and CI fails. To add it, write `METHOD=OPERATION_ID` on the line of its service, and run `make generate`.
+
+## Keep the SDK current
+
+The **Update** workflow runs every day. It copies the current specification, generates the SDK, and keeps one pull request open for the changes. It fails when `main` calls an operation that Subimage deprecated or removed.
+
+A GitHub App opens the pull request, because GitHub doesn't run CI on a pull request that a workflow opens with its own token. To set up the app, install one that can write contents and pull requests, and then add the `UPDATE_APP_ID` variable and the `UPDATE_APP_PRIVATE_KEY` secret. Without the app, the workflow pushes the branch, and then fails with a link that opens the pull request.

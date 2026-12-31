@@ -1,0 +1,71 @@
+name: Update
+
+# Generates the SDK from the current API every day, and keeps one pull request open for
+# the result. Fails when main calls an operation that the API deprecated or removed, and
+# when an update is waiting that the job can't open a pull request for.
+
+on:
+  schedule:
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update
+
+env:
+  BRANCH: automation/update
+  BOT_NAME: github-actions[bot]
+  BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - name: Copy the current specification
+        run: uv run python tools/update_spec.py
+      # This checks the client on main, because it runs before the client is generated.
+      - name: Check main for deprecated and removed operations
+        id: check
+        run: |
+          status=0
+          uv run python tools/check_operations.py > "$RUNNER_TEMP/operations.md" || status=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/operations.md"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Generate
+        run: make generate
+      # A pull request that GITHUB_TOKEN opens doesn't run CI, so an app opens it.
+      - name: Get an app token
+        id: app
+        if: vars.UPDATE_APP_ID != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ vars.UPDATE_APP_ID }}
+          private-key: ${{ secrets.UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Update the pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          HAS_APP: ${{ steps.app.outputs.token != '' }}
+        run: bash tools/propose_update.sh
+      - name: Fail when main uses deprecated or removed operations
+        if: ${{ !cancelled() && steps.check.outputs.status != '' && steps.check.outputs.status != '0' }}
+        run: |
+          echo "::error::The client on main calls operations that the API deprecated or removed. See the job summary."
+          exit 1
