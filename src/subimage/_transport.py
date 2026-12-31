@@ -143,7 +143,7 @@ class Transport:
                 url,
                 sent,
                 payload,
-                timeout or self._timeout,
+                self._timeout if timeout is None else timeout,
                 _checked(max_retries),
             )
         )
