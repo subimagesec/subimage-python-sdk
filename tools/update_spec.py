@@ -6,6 +6,7 @@ import urllib.request
 from pathlib import Path
 
 from generate import SPEC
+from spec import operations
 
 PUBLIC_SPEC = "https://docs.subimage.io/api/openapi-public.json"
 
@@ -22,7 +23,7 @@ def main() -> None:
         with urllib.request.urlopen(PUBLIC_SPEC, timeout=60) as response:
             raw = response.read()
     spec = json.loads(raw)
-    if not spec.get("openapi", "").startswith("3.1") or not spec.get("paths"):
+    if not spec.get("openapi", "").startswith("3.1") or not any(operations(spec)):
         raise SystemExit("This isn't an OpenAPI 3.1 specification with operations.")
     SPEC.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n")
 

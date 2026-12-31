@@ -11,7 +11,7 @@ from pathlib import Path
 from subimage._errors import UPGRADE
 
 _PACKAGE = str(Path(__file__).parent)
-_LINK = re.compile(r"<([^>]*)>([^,]*)")
+_SUCCESSOR = re.compile(r'<([^>]*)>\s*;[^,]*\brel="?successor-version\b')
 
 _warned: set[tuple[str, str]] = set()
 _lock = threading.Lock()
@@ -53,10 +53,9 @@ def _date(value: str) -> str:
 
 
 def _successor(link: str) -> str | None:
-    for target, parameters in _LINK.findall(link):
-        if "successor-version" in parameters:
-            return str(target).split("?", 1)[0]
-    return None
+    # The query repeats what the caller asked for, which doesn't belong in a log.
+    found = _SUCCESSOR.search(link)
+    return found.group(1).split("?", 1)[0] if found else None
 
 
 def _caller_level() -> int:
