@@ -196,14 +196,18 @@ def split_inventory(spec: dict[str, Any]) -> None:
 
 
 def success_schema(operation: dict[str, Any]) -> dict[str, Any]:
-    [response] = [
-        response
+    schemas: list[dict[str, Any]] = [
+        content["schema"]
         for status, response in operation["responses"].items()
         if status.startswith("2")
+        for content in response.get("content", {}).values()
     ]
-    [content] = response["content"].values()
-    schema: dict[str, Any] = content["schema"]
-    return schema
+    if len(schemas) != 1:
+        raise SystemExit(
+            f"{operation['operationId']} doesn't have exactly one successful response "
+            "with a body. Teach the generator what to do with it."
+        )
+    return schemas[0]
 
 
 def tag_unions(spec: dict[str, Any]) -> set[tuple[str, str]]:
@@ -297,4 +301,8 @@ def prepare(spec: dict[str, Any]) -> dict[str, Any]:
         simplify(schema)
         if name in returned:
             open_response(schema, {tag for owner, tag in pairs if owner == name})
+        if name in returned & sent:
+            # The model has to accept the fields that the API adds later, so it can't
+            # refuse a misspelled one. It sends that field, and the API refuses it.
+            schema["additionalProperties"] = True
     return {name: schemas[name] for name in schemas if name in returned | sent}
