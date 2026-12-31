@@ -126,6 +126,8 @@ If `error.may_have_applied` is true, Subimage can have made the change although 
 
 The SDK repeats a request that fails for a moment, up to 3 times, and waits longer each time. To change that, set `max_retries`. It repeats a request that changes something only when that can't make the change twice. For a create method that has an `idempotency_key` argument, the SDK makes the key for you, so a repeated create makes one item.
 
+The `timeout` setting limits the wait for each part of a response, so a long response, such as the one of `client.findings.export()`, can take many minutes. A read that times out halfway through its response isn't repeated, because the next try would start it again from the beginning.
+
 ## Keep up with the API
 
 Subimage keeps a deprecated operation for at least 90 days. During that time, the SDK issues a `subimage.DeprecatedOperationWarning` the first time that your program calls the operation. The warning gives the last day that the operation works, and what replaces it. To fail your tests on a deprecated operation, turn the warning into an error:
