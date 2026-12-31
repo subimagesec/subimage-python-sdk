@@ -189,10 +189,11 @@ class Issues:
         timeout: float | None = None,
         max_retries: int | None = None,
     ) -> models.IssueDispatch:
-        """Manually dispatch an Issue to one of its configured routes.
+        """Send an issue to one of its configured routes now.
 
-        Bypasses the triage queue and delivers synchronously. Honors the route's
-        destination feature flag and records the external reference on the Issue.
+        The request skips the triage queue and returns after the delivery. If the
+        destination returns a ticket or a message, Subimage records it on the issue.
+        An email or a webhook has none. The route and its destination must be enabled.
 
         Required role: operator
 

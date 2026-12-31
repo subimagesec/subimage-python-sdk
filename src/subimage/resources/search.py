@@ -17,11 +17,11 @@ class Search:
         timeout: float | None = None,
         max_retries: int | None = None,
     ) -> models.SearchResults:
-        """Unified full-text search across every indexed entity the caller can read.
+        """Search the text of every kind of entity that the caller can read.
 
-        Returns a flat list of typed results discriminated by `type`. Entity
-        indexes that are unavailable (non-Valkey cache, not yet backfilled) are
-        skipped rather than failing the whole search.
+        Returns one flat list. The `type` of each result says what kind of entity it
+        is. If search isn't available for a kind of entity, the results leave that
+        kind out and the request still succeeds.
 
         Required role: viewer
 

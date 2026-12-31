@@ -286,12 +286,7 @@ class AffectedContainer(Model):
     package.
     """
     platform_label: str | None = None
-    """Display label preserving acronym casing (e.g. "AKS Custom Container").
-
-    Derived from the original Camel label observed on the workload leaf at
-    snapshot fetch time. Preferred over re-deriving from the snake-case
-    `resource_type`, which collapses acronym casing.
-    """
+    """Name of the platform to show to people, such as "AKS Custom Container"."""
     pod_count: int | None = None
     """Number of pods that this row stands for. Null when the row is one container."""
     pod_name: str | None = None
@@ -1680,9 +1675,8 @@ class CredentialType(Model):
     unattended: bool
     """Whether a run can use it without a person present."""
     setup: str | None = None
-    """Markdown from `app/configurations/setup/<type id>.md`: what this
-    credential must be and how it works. Null when that file does not exist.
-    The credential form shows it beside the fields.
+    """Setup guide in Markdown: what this credential must be and how it works.
+    Null when the type has no guide.
     """
 
 
@@ -3463,7 +3457,7 @@ RemediationState = Literal["none", "linked", "in_progress", "fix_landed", "rejec
 
 
 class IssueMetadata(Model):
-    """The client-visible half of `IssueMetadata`."""
+    """Summary of an issue's vulnerabilities and findings."""
 
     affected_resource_count: int | None = None
     """Number of affected resources. Null when unknown. For attack paths, the number in the
@@ -4089,7 +4083,7 @@ OwnerType = Literal["team", "user"]
 
 
 class SuggestedOwner(Model):
-    """One rule-engine-derived owner candidate for an Issue."""
+    """An owner that Subimage suggests for an issue, and why."""
 
     id: str
     """ID of the user or the team."""
@@ -4114,9 +4108,9 @@ class SuggestedOwner(Model):
 
 
 class SuggestedOwners(Model):
-    """Auto-derived ownership for an Issue, written at creation by the assignee
-    agent. A candidate is removed when its ownership rule is retired. Kept
-    alongside operator `owners` (never overwrites them).
+    """Owners that Subimage suggests when it creates an issue. Suggestions never
+    change the issue's `owners`. When an ownership rule is retired, the candidates
+    that came from it are removed.
     """
 
     candidates: list[SuggestedOwner] | None = None
@@ -5563,7 +5557,7 @@ VulnerabilitySortBy = Literal[
 
 
 class VulnerabilitySummary(Model):
-    """Lightweight CVE representation for list views."""
+    """One CVE in a list. A CVE that affects several services appears once."""
 
     cve_id: str
     """CVE ID, such as `CVE-2024-1234`."""
