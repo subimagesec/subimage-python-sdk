@@ -54,6 +54,37 @@ def test_an_answer_from_something_else_points_at_the_endpoint(
     assert error.value.code == ""
 
 
+def test_a_missing_log_is_not_found(api: FakeSubimage, client: subimage.Client) -> None:
+    api.answers = [Answer(404, "Log not found.", content_type="text/plain")]
+
+    with pytest.raises(subimage.NotFoundError, match="Log not found") as error:
+        client.derived_jobs.get_log("job", "wave")
+
+    assert error.value.status_code == 404
+
+
+def test_a_failed_log_keeps_its_text(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [Answer(500, "Can't read the log.", content_type="text/plain")]
+
+    with pytest.raises(subimage.APIError, match="Can't read the log") as error:
+        client.derived_jobs.get_log("job", "wave")
+
+    assert error.value.status_code == 500
+
+
+def test_text_from_an_operation_that_answers_in_json_points_at_the_endpoint(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [Answer(404, "Not here.", content_type="text/plain")]
+
+    with pytest.raises(subimage.APIError, match="tenant's address") as error:
+        client.scopes.list_page()
+
+    assert not isinstance(error.value, subimage.NotFoundError)
+
+
 @pytest.mark.parametrize(
     ("answer", "kind"),
     [
