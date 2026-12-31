@@ -6,8 +6,14 @@ set -euo pipefail
 title="Update the SDK to the current API"
 remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
+number=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+
 git add -A
 if git diff --cached --quiet; then
+  if [[ -n "$number" ]]; then
+    echo "::error::The SDK on main matches the API, so pull request $number is out of date. Close it."
+    exit 1
+  fi
   echo "The SDK on main matches the API."
   exit 0
 fi
@@ -29,7 +35,6 @@ else
   git push --quiet --force-with-lease="refs/heads/$BRANCH:$lease" "$remote" "HEAD:refs/heads/$BRANCH"
 fi
 
-number=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
 if [[ -n "$number" ]]; then
   if [[ "$HAS_APP" != true ]]; then
     echo "::warning::Pull request $number is current, but a push without the app doesn't start CI. To run CI, close the pull request and reopen it."
