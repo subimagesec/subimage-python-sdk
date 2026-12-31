@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class Configurations:
@@ -20,7 +19,7 @@ class Configurations:
         type_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ConfigurationResponse]:
+    ) -> Iterator[models.Configuration]:
         """List this tenant's ingestion configurations, including whether each can run.
 
         Required role: viewer
@@ -53,7 +52,7 @@ class Configurations:
         type_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponsePage:
+    ) -> models.Page[models.Configuration]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -70,7 +69,7 @@ class Configurations:
         return self._transport.call(
             "GET",
             "/api/configurations",
-            models.ConfigurationResponsePage,
+            models.Page[models.Configuration],
             query={"limit": limit, "offset": offset, "type_id": type_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -78,12 +77,12 @@ class Configurations:
 
     def create(
         self,
-        body: models.ConfigurationCreateRequest,
+        params: models.ConfigurationCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponse:
+    ) -> models.Configuration:
         """Create an ingestion configuration. Bindings and an outpost may be set in the
         same request; omitted, it starts with neither. A batch type starts on a
         daily cadence at 00:00 UTC, or copies that cadence from another
@@ -94,7 +93,7 @@ class Configurations:
         Operation: `POST /api/configurations`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -103,9 +102,9 @@ class Configurations:
         return self._transport.call(
             "POST",
             "/api/configurations",
-            models.ConfigurationResponse,
+            models.Configuration,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -116,7 +115,7 @@ class Configurations:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponse:
+    ) -> models.Configuration:
         """Get one ingestion configuration and whether it can run.
 
         Required role: viewer
@@ -131,7 +130,7 @@ class Configurations:
         return self._transport.call(
             "GET",
             "/api/configurations/{configuration_id}",
-            models.ConfigurationResponse,
+            models.Configuration,
             path_params={"configuration_id": configuration_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -140,11 +139,11 @@ class Configurations:
     def replace(
         self,
         configuration_id: str,
-        body: models.ConfigurationUpdateRequest,
+        params: models.ConfigurationReplaceParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponse:
+    ) -> models.Configuration:
         """Replace an ingestion configuration's settings, and set the slot bindings and
         outposts in the request. A setting left out returns to its default. To change
         one setting, use PATCH.
@@ -155,16 +154,16 @@ class Configurations:
 
         Args:
             configuration_id: Opaque configuration id.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/configurations/{configuration_id}",
-            models.ConfigurationResponse,
+            models.Configuration,
             path_params={"configuration_id": configuration_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -172,11 +171,11 @@ class Configurations:
     def update(
         self,
         configuration_id: str,
-        body: models.ConfigurationPatchRequest,
+        params: models.ConfigurationUpdateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponse:
+    ) -> models.Configuration:
         """Change part of an ingestion configuration. Fields and settings left out keep
         their values, and a setting sent as null returns to its default.
 
@@ -186,16 +185,16 @@ class Configurations:
 
         Args:
             configuration_id: Opaque configuration id.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/configurations/{configuration_id}",
-            models.ConfigurationResponse,
+            models.Configuration,
             path_params={"configuration_id": configuration_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -207,7 +206,7 @@ class Configurations:
         delete_orphaned_credentials: bool | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete an ingestion configuration. Its credentials are kept unless
         delete_orphaned_credentials is true, which also deletes the ones that no other
         configuration still uses.
@@ -223,10 +222,10 @@ class Configurations:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/configurations/{configuration_id}",
-            models.MessageResponse,
+            Message,
             path_params={"configuration_id": configuration_id},
             query={"delete_orphaned_credentials": delete_orphaned_credentials},
             timeout=timeout,
@@ -237,11 +236,11 @@ class Configurations:
         self,
         configuration_id: str,
         slot: str,
-        body: models.BindingRequest,
+        params: models.ConfigurationBindCredentialParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponse:
+    ) -> models.Configuration:
         """Bind a slot of an ingestion configuration to a credential, replacing any
         credential bound there. A scheduled trigger refuses a credential that needs a
         person present.
@@ -253,16 +252,16 @@ class Configurations:
         Args:
             configuration_id: Opaque configuration id.
             slot: Slot name on the configuration type.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/configurations/{configuration_id}/bindings/{slot}",
-            models.ConfigurationResponse,
+            models.Configuration,
             path_params={"configuration_id": configuration_id, "slot": slot},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -270,11 +269,11 @@ class Configurations:
     def set_enabled(
         self,
         configuration_id: str,
-        body: models.ConfigurationEnabledRequest,
+        params: models.ConfigurationSetEnabledParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponse:
+    ) -> models.Configuration:
         """Turn an ingestion configuration on or off. A disabled configuration keeps its
         settings and credentials, but none of its triggers run and it joins no wave,
         so another configuration of its type ingests the targets it shares. A wave
@@ -286,16 +285,16 @@ class Configurations:
 
         Args:
             configuration_id: Opaque configuration id.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/configurations/{configuration_id}/enabled",
-            models.ConfigurationResponse,
+            models.Configuration,
             path_params={"configuration_id": configuration_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -308,7 +307,7 @@ class Configurations:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ConfigurationEventResponse]:
+    ) -> Iterator[models.ConfigurationEvent]:
         """List a configuration's timeline, newest first. A line past its retention
         window is omitted.
 
@@ -342,7 +341,7 @@ class Configurations:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationEventResponsePage:
+    ) -> models.Page[models.ConfigurationEvent]:
         """Read one page of `list_events()`, with what else the API says about it.
 
         Required role: viewer
@@ -359,7 +358,7 @@ class Configurations:
         return self._transport.call(
             "GET",
             "/api/configurations/{configuration_id}/events",
-            models.ConfigurationEventResponsePage,
+            models.Page[models.ConfigurationEvent],
             path_params={"configuration_id": configuration_id},
             query={"limit": limit, "offset": offset},
             timeout=timeout,
@@ -372,11 +371,11 @@ class Configurations:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        status: Literal["connected", "disconnected", "not_set_up"] | None = None,
+        status: models.KubernetesClusterStatus | None = None,
         search: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.KubernetesClusterResponse]:
+    ) -> Iterator[models.KubernetesCluster]:
         """List the EKS, GKE, or AKS clusters an AWS, Google Cloud, or Azure configuration
         discovered, whether Subimage reads each one, and what to change for each one it
         doesn't.
@@ -421,11 +420,11 @@ class Configurations:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        status: Literal["connected", "disconnected", "not_set_up"] | None = None,
+        status: models.KubernetesClusterStatus | None = None,
         search: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.KubernetesClustersResponse:
+    ) -> models.KubernetesClusterPage:
         """Read one page of `list_kubernetes_clusters()`, with what else the API says about
         it.
 
@@ -448,7 +447,7 @@ class Configurations:
         return self._transport.call(
             "GET",
             "/api/configurations/{configuration_id}/kubernetes-clusters",
-            models.KubernetesClustersResponse,
+            models.KubernetesClusterPage,
             path_params={"configuration_id": configuration_id},
             query={
                 "limit": limit,
@@ -464,11 +463,11 @@ class Configurations:
         self,
         configuration_id: str,
         type_id: str,
-        body: models.TriggerRequest,
+        params: models.ConfigurationSetTriggerParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationResponse:
+    ) -> models.Configuration:
         """Set an ingestion configuration's trigger of one type, replacing any it has of
         that type. A batch cadence applies to every configuration of this type.
         Settings that start runs with no one present, such as an hourly batch
@@ -482,16 +481,16 @@ class Configurations:
         Args:
             configuration_id: Opaque configuration id.
             type_id: Trigger type id from the configuration catalog.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/configurations/{configuration_id}/triggers/{type_id}",
-            models.ConfigurationResponse,
+            models.Configuration,
             path_params={"configuration_id": configuration_id, "type_id": type_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )

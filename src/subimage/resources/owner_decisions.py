@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class OwnerDecisions:
@@ -17,13 +16,13 @@ class OwnerDecisions:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        state: Literal["accepted", "rejected"] | None = None,
-        scope_type: Literal["resource", "tag_value"] | None = None,
+        state: models.OwnerDecisionState | None = None,
+        scope_type: models.OwnerDecisionScopeType | None = None,
         resource_id: str | None = None,
         owner_ref: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.OwnerDecisionResponse]:
+    ) -> Iterator[models.OwnerDecision]:
         """List the current owner decisions, newest first.
 
         Required role: viewer
@@ -59,13 +58,13 @@ class OwnerDecisions:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        state: Literal["accepted", "rejected"] | None = None,
-        scope_type: Literal["resource", "tag_value"] | None = None,
+        state: models.OwnerDecisionState | None = None,
+        scope_type: models.OwnerDecisionScopeType | None = None,
         resource_id: str | None = None,
         owner_ref: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerDecisionsResponse:
+    ) -> models.Page[models.OwnerDecision]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -85,7 +84,7 @@ class OwnerDecisions:
         return self._transport.call(
             "GET",
             "/api/ownership/decisions",
-            models.OwnerDecisionsResponse,
+            models.Page[models.OwnerDecision],
             query={
                 "limit": limit,
                 "offset": offset,
@@ -100,12 +99,12 @@ class OwnerDecisions:
 
     def create(
         self,
-        body: models.OwnerDecisionRequest,
+        params: models.OwnerDecisionCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerDecisionResponse:
+    ) -> models.OwnerDecision:
         """Accept or reject an owner for a resource, or accept an owner for every
         resource that carries a tag. Accepting an owner replaces the owner accepted
         earlier for the same target. A decision for one resource shows on that
@@ -119,7 +118,7 @@ class OwnerDecisions:
         Operation: `POST /api/ownership/decisions`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -128,9 +127,9 @@ class OwnerDecisions:
         return self._transport.call(
             "POST",
             "/api/ownership/decisions",
-            models.OwnerDecisionResponse,
+            models.OwnerDecision,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -141,7 +140,7 @@ class OwnerDecisions:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerDecisionResponse:
+    ) -> models.OwnerDecision:
         """Get one current owner decision. A cleared decision is not found; its history
         stays readable at the events endpoint.
 
@@ -157,7 +156,7 @@ class OwnerDecisions:
         return self._transport.call(
             "GET",
             "/api/ownership/decisions/{decision_id}",
-            models.OwnerDecisionResponse,
+            models.OwnerDecision,
             path_params={"decision_id": decision_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -166,11 +165,11 @@ class OwnerDecisions:
     def update(
         self,
         decision_id: str,
-        body: models.OwnerDecisionUpdateRequest,
+        params: models.OwnerDecisionUpdateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerDecisionResponse:
+    ) -> models.OwnerDecision:
         """Change whether a decision accepts or rejects its owner, and why. Only a
         decision for one resource can reject an owner.
 
@@ -180,16 +179,16 @@ class OwnerDecisions:
 
         Args:
             decision_id: Decision identifier, from the decisions list.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/ownership/decisions/{decision_id}",
-            models.OwnerDecisionResponse,
+            models.OwnerDecision,
             path_params={"decision_id": decision_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -200,7 +199,7 @@ class OwnerDecisions:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Clear a decision. The ownership rules decide again, and the decision's
         history is kept. An owner that a cleared rejection removed returns on the
         next ownership sync.
@@ -214,10 +213,10 @@ class OwnerDecisions:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/ownership/decisions/{decision_id}",
-            models.MessageResponse,
+            Message,
             path_params={"decision_id": decision_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -231,7 +230,7 @@ class OwnerDecisions:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.OwnerDecisionEventResponse]:
+    ) -> Iterator[models.OwnerDecisionEvent]:
         """List every change to one decision, oldest first. The history stays readable
         after the decision is cleared.
 
@@ -265,7 +264,7 @@ class OwnerDecisions:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OwnerDecisionEventsResponse:
+    ) -> models.Page[models.OwnerDecisionEvent]:
         """Read one page of `list_events()`, with what else the API says about it.
 
         Required role: viewer
@@ -282,7 +281,7 @@ class OwnerDecisions:
         return self._transport.call(
             "GET",
             "/api/ownership/decisions/{decision_id}/events",
-            models.OwnerDecisionEventsResponse,
+            models.Page[models.OwnerDecisionEvent],
             path_params={"decision_id": decision_id},
             query={"limit": limit, "offset": offset},
             timeout=timeout,

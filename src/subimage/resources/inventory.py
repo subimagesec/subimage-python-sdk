@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Any, Literal
+from typing import Any
 
 from subimage import _lists, models
 from subimage._transport import Transport
@@ -14,7 +14,7 @@ class Inventory:
 
     def get_summary(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.InventorySummaryResponse:
+    ) -> models.InventorySummary:
         """Get a summary of all inventory types with counts.
 
         Returns the total count for each inventory type:
@@ -42,7 +42,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory",
-            models.InventorySummaryResponse,
+            models.InventorySummary,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -51,12 +51,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.APIKeyResult]:
+    ) -> Iterator[models.InventoryAPIKey]:
         """Get the API keys inventory from the graph.
 
         Required role: viewer
@@ -87,12 +87,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.APIKeyPage:
+    ) -> models.Page[models.InventoryAPIKey]:
         """Read one page of `list_api_keys()`, with what else the API says about it.
 
         Required role: viewer
@@ -110,7 +110,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/apikeys",
-            models.APIKeyPage,
+            models.Page[models.InventoryAPIKey],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -125,12 +125,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.CertificateResult]:
+    ) -> Iterator[models.InventoryCertificate]:
         """Get the certificates inventory from the graph.
 
         Required role: viewer
@@ -161,12 +161,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CertificatePage:
+    ) -> models.Page[models.InventoryCertificate]:
         """Read one page of `list_certificates()`, with what else the API says about it.
 
         Required role: viewer
@@ -184,7 +184,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/certificates",
-            models.CertificatePage,
+            models.Page[models.InventoryCertificate],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -199,12 +199,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.CodeRepositoryResult]:
+    ) -> Iterator[models.InventoryCodeRepository]:
         """Get the code repositories inventory from the graph.
 
         Required role: viewer
@@ -235,12 +235,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CodeRepositoryPage:
+    ) -> models.Page[models.InventoryCodeRepository]:
         """Read one page of `list_code_repositories()`, with what else the API says about
         it.
 
@@ -259,7 +259,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/coderepositories",
-            models.CodeRepositoryPage,
+            models.Page[models.InventoryCodeRepository],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -274,12 +274,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ComputeClusterResult]:
+    ) -> Iterator[models.InventoryComputeCluster]:
         """Get the compute clusters inventory from the graph.
 
         Required role: viewer
@@ -310,12 +310,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ComputeClusterPage:
+    ) -> models.Page[models.InventoryComputeCluster]:
         """Read one page of `list_compute_clusters()`, with what else the API says about
         it.
 
@@ -334,7 +334,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/computeclusters",
-            models.ComputeClusterPage,
+            models.Page[models.InventoryComputeCluster],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -349,12 +349,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ComputeInstanceResult]:
+    ) -> Iterator[models.InventoryComputeInstance]:
         """Get the compute instances inventory from the graph.
 
         Required role: viewer
@@ -385,12 +385,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ComputeInstancePage:
+    ) -> models.Page[models.InventoryComputeInstance]:
         """Read one page of `list_compute_instances()`, with what else the API says about
         it.
 
@@ -409,7 +409,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/computeinstances",
-            models.ComputeInstancePage,
+            models.Page[models.InventoryComputeInstance],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -424,12 +424,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ContainerRegistryResult]:
+    ) -> Iterator[models.InventoryContainerRegistry]:
         """Get the container registries inventory from the graph.
 
         Required role: viewer
@@ -460,12 +460,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ContainerRegistryPage:
+    ) -> models.Page[models.InventoryContainerRegistry]:
         """Read one page of `list_container_registries()`, with what else the API says
         about it.
 
@@ -484,7 +484,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/containerregistries",
-            models.ContainerRegistryPage,
+            models.Page[models.InventoryContainerRegistry],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -499,12 +499,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ContainerResult]:
+    ) -> Iterator[models.InventoryContainer]:
         """Get the containers inventory from the graph.
 
         Required role: viewer
@@ -535,12 +535,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ContainerPage:
+    ) -> models.Page[models.InventoryContainer]:
         """Read one page of `list_containers()`, with what else the API says about it.
 
         Required role: viewer
@@ -558,7 +558,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/containers",
-            models.ContainerPage,
+            models.Page[models.InventoryContainer],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -573,12 +573,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.DatabaseResult]:
+    ) -> Iterator[models.InventoryDatabase]:
         """Get the databases inventory from the graph.
 
         Required role: viewer
@@ -609,12 +609,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.DatabasePage:
+    ) -> models.Page[models.InventoryDatabase]:
         """Read one page of `list_databases()`, with what else the API says about it.
 
         Required role: viewer
@@ -632,7 +632,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/databases",
-            models.DatabasePage,
+            models.Page[models.InventoryDatabase],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -647,12 +647,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.DeviceResult]:
+    ) -> Iterator[models.InventoryDevice]:
         """Get the devices inventory from the graph.
 
         Devices are ontology nodes observed by multiple providers via OBSERVED_AS.
@@ -685,12 +685,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.DevicePage:
+    ) -> models.Page[models.InventoryDevice]:
         """Read one page of `list_devices()`, with what else the API says about it.
 
         Devices are ontology nodes observed by multiple providers via OBSERVED_AS.
@@ -710,7 +710,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/devices",
-            models.DevicePage,
+            models.Page[models.InventoryDevice],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -725,12 +725,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.DNSZoneResult]:
+    ) -> Iterator[models.InventoryDNSZone]:
         """Get the DNS zones inventory from the graph.
 
         Required role: viewer
@@ -761,12 +761,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.DNSZonePage:
+    ) -> models.Page[models.InventoryDNSZone]:
         """Read one page of `list_dns_zones()`, with what else the API says about it.
 
         Required role: viewer
@@ -784,7 +784,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/dnszones",
-            models.DNSZonePage,
+            models.Page[models.InventoryDNSZone],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -799,12 +799,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.FunctionResult]:
+    ) -> Iterator[models.InventoryFunction]:
         """Get the serverless functions inventory from the graph.
 
         Required role: viewer
@@ -835,12 +835,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FunctionPage:
+    ) -> models.Page[models.InventoryFunction]:
         """Read one page of `list_functions()`, with what else the API says about it.
 
         Required role: viewer
@@ -858,7 +858,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/functions",
-            models.FunctionPage,
+            models.Page[models.InventoryFunction],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -873,12 +873,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.GroupResult]:
+    ) -> Iterator[models.InventoryGroup]:
         """Get the user groups inventory from the graph.
 
         Required role: viewer
@@ -909,12 +909,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.GroupPage:
+    ) -> models.Page[models.InventoryGroup]:
         """Read one page of `list_groups()`, with what else the API says about it.
 
         Required role: viewer
@@ -932,7 +932,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/groups",
-            models.GroupPage,
+            models.Page[models.InventoryGroup],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -947,12 +947,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ImageResult]:
+    ) -> Iterator[models.InventoryImage]:
         """Get the container images inventory from the graph.
 
         Required role: viewer
@@ -983,12 +983,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ImagePage:
+    ) -> models.Page[models.InventoryImage]:
         """Read one page of `list_images()`, with what else the API says about it.
 
         Required role: viewer
@@ -1006,7 +1006,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/images",
-            models.ImagePage,
+            models.Page[models.InventoryImage],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1056,12 +1056,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.LoadBalancerResult]:
+    ) -> Iterator[models.InventoryLoadBalancer]:
         """Get the load balancers inventory from the graph.
 
         Required role: viewer
@@ -1092,12 +1092,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.LoadBalancerPage:
+    ) -> models.Page[models.InventoryLoadBalancer]:
         """Read one page of `list_load_balancers()`, with what else the API says about it.
 
         Required role: viewer
@@ -1115,7 +1115,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/loadbalancers",
-            models.LoadBalancerPage,
+            models.Page[models.InventoryLoadBalancer],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1130,12 +1130,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.NetworkAccessControlResult]:
+    ) -> Iterator[models.InventoryNetworkAccessControl]:
         """Get the network access controls inventory from the graph.
 
         Required role: viewer
@@ -1166,12 +1166,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.NetworkAccessControlPage:
+    ) -> models.Page[models.InventoryNetworkAccessControl]:
         """Read one page of `list_network_access_controls()`, with what else the API says
         about it.
 
@@ -1190,7 +1190,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/networkaccesscontrols",
-            models.NetworkAccessControlPage,
+            models.Page[models.InventoryNetworkAccessControl],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1205,12 +1205,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ObjectStorageResult]:
+    ) -> Iterator[models.InventoryObjectStorage]:
         """Get the object storage inventory from the graph.
 
         Required role: viewer
@@ -1241,12 +1241,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ObjectStoragePage:
+    ) -> models.Page[models.InventoryObjectStorage]:
         """Read one page of `list_object_storage()`, with what else the API says about it.
 
         Required role: viewer
@@ -1264,7 +1264,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/objectstorage",
-            models.ObjectStoragePage,
+            models.Page[models.InventoryObjectStorage],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1279,12 +1279,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.PermissionRoleResult]:
+    ) -> Iterator[models.InventoryPermissionRole]:
         """Get the permission roles inventory from the graph.
 
         Required role: viewer
@@ -1315,12 +1315,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.PermissionRolePage:
+    ) -> models.Page[models.InventoryPermissionRole]:
         """Read one page of `list_permission_roles()`, with what else the API says about
         it.
 
@@ -1339,7 +1339,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/permissionroles",
-            models.PermissionRolePage,
+            models.Page[models.InventoryPermissionRole],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1354,12 +1354,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.PublicIPResult]:
+    ) -> Iterator[models.InventoryPublicIP]:
         """Get the public IP addresses inventory from the graph.
 
         Required role: viewer
@@ -1390,12 +1390,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.PublicIPPage:
+    ) -> models.Page[models.InventoryPublicIP]:
         """Read one page of `list_public_ips()`, with what else the API says about it.
 
         Required role: viewer
@@ -1413,7 +1413,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/publicips",
-            models.PublicIPPage,
+            models.Page[models.InventoryPublicIP],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1428,12 +1428,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.SecretResult]:
+    ) -> Iterator[models.InventorySecret]:
         """Get the secrets inventory from the graph.
 
         Required role: viewer
@@ -1464,12 +1464,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.SecretPage:
+    ) -> models.Page[models.InventorySecret]:
         """Read one page of `list_secrets()`, with what else the API says about it.
 
         Required role: viewer
@@ -1487,7 +1487,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/secrets",
-            models.SecretPage,
+            models.Page[models.InventorySecret],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1502,12 +1502,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ServiceAccountResult]:
+    ) -> Iterator[models.InventoryServiceAccount]:
         """Get the service accounts inventory from the graph.
 
         Required role: viewer
@@ -1538,12 +1538,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ServiceAccountPage:
+    ) -> models.Page[models.InventoryServiceAccount]:
         """Read one page of `list_service_accounts()`, with what else the API says about
         it.
 
@@ -1562,7 +1562,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/serviceaccounts",
-            models.ServiceAccountPage,
+            models.Page[models.InventoryServiceAccount],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1577,12 +1577,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.TenantResult]:
+    ) -> Iterator[models.InventoryTenant]:
         """Get the tenant inventory from the graph.
 
         This includes ontology `Tenant` roots such as AWS accounts, GCP projects
@@ -1616,12 +1616,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.TenantPage:
+    ) -> models.Page[models.InventoryTenant]:
         """Read one page of `list_tenants()`, with what else the API says about it.
 
         This includes ontology `Tenant` roots such as AWS accounts, GCP projects
@@ -1642,7 +1642,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/tenants",
-            models.TenantPage,
+            models.Page[models.InventoryTenant],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1657,12 +1657,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ThirdPartyAppResult]:
+    ) -> Iterator[models.InventoryThirdPartyApp]:
         """Get the third-party applications inventory from the graph.
 
         Required role: viewer
@@ -1693,12 +1693,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ThirdPartyAppPage:
+    ) -> models.Page[models.InventoryThirdPartyApp]:
         """Read one page of `list_third_party_apps()`, with what else the API says about
         it.
 
@@ -1717,7 +1717,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/thirdpartyapps",
-            models.ThirdPartyAppPage,
+            models.Page[models.InventoryThirdPartyApp],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1732,12 +1732,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.AccountResult]:
+    ) -> Iterator[models.InventoryAccount]:
         """Get the user account inventory from the graph.
 
         This includes every user account, with the linked user (when any) and a
@@ -1771,12 +1771,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AccountPage:
+    ) -> models.Page[models.InventoryAccount]:
         """Read one page of `list_user_accounts()`, with what else the API says about it.
 
         This includes every user account, with the linked user (when any) and a
@@ -1797,7 +1797,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/useraccounts",
-            models.AccountPage,
+            models.Page[models.InventoryAccount],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,
@@ -1812,12 +1812,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.UserResult]:
+    ) -> Iterator[models.InventoryUser]:
         """Get the user inventory from the graph.
 
         This includes users and their linked accounts.
@@ -1850,12 +1850,12 @@ class Inventory:
         self,
         *,
         sort_by: str | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_order: models.SortOrder | None = None,
         limit: int | None = None,
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.UserPage:
+    ) -> models.Page[models.InventoryUser]:
         """Read one page of `list_users()`, with what else the API says about it.
 
         This includes users and their linked accounts.
@@ -1875,7 +1875,7 @@ class Inventory:
         return self._transport.call(
             "GET",
             "/api/inventory/users",
-            models.UserPage,
+            models.Page[models.InventoryUser],
             query={
                 "sort_by": sort_by,
                 "sort_order": sort_order,

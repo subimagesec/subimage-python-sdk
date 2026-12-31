@@ -206,3 +206,17 @@ def test_a_current_operation_does_not_warn(
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         client.scopes.list_page()
+
+
+def test_a_response_that_cannot_be_read_stays_out_of_the_error(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [Answer(body={"items": [{"username": 1, "password": "hunter2"}]})]
+
+    with pytest.raises(subimage.APIError) as error:
+        client.neo4j_users.list_page()
+
+    assert "items.0.username: string_type" in str(error.value)
+    assert "hunter2" not in f"{error.value!s} {error.value!r}"
+    assert error.value.__cause__ is None
+    assert error.value.__context__ is None

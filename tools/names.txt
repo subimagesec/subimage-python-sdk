@@ -1,33 +1,842 @@
-M2MApplications List=api_keys_list_workos_applications Create=api_keys_create_workos_application Get=api_keys_get_workos_application Update=api_keys_update_workos_application Delete=api_keys_delete_workos_application RotateSecret=api_keys_rotate_workos_application_credentials
-Neo4jUsers List=api_keys_list_neo4j_users Create=api_keys_create_neo4j_user Get=api_keys_get_neo4j_user Delete=api_keys_delete_neo4j_user
-AttackPaths List=attack_path_list_attack_paths Get=attack_path_get_attack_path_details GetSecurityScore=attack_path_get_security_score
-AttackPathScenarios List=attack_path_list_scenarios Create=attack_path_create_scenario Get=attack_path_get_scenario Delete=attack_path_delete_scenario Preview=attack_path_preview_scenario ListNodeLabels=attack_path_list_scenario_labels GetCapabilities=attack_path_get_scenario_capabilities
-AuditEvents List=audit_list_events
-Configurations List=configurations_list_configurations Create=configurations_create_configuration Get=configurations_get_configuration Update=configurations_patch_configuration Replace=configurations_update_configuration Delete=configurations_delete_configuration SetEnabled=configurations_set_configuration_enabled BindCredential=configurations_bind_credential SetTrigger=configurations_set_configuration_trigger ListEvents=configurations_list_configuration_events ListKubernetesClusters=configurations_list_configuration_kubernetes_clusters
-ConfigurationRuns List=configurations_list_configuration_runs Get=configurations_get_configuration_run GetLog=configurations_get_configuration_run_log
-ConfigurationTypes List=configurations_list_configuration_types GetForm=configurations_get_configuration_type_form StartRuns=configurations_start_type_wave
-Outposts List=configurations_list_configuration_outposts Create=configurations_create_outpost Get=configurations_get_outpost Update=configurations_update_outpost Delete=configurations_delete_outpost Test=configurations_test_outpost GetSetup=configurations_get_outpost_setup ListDependents=configurations_get_outpost_dependents
-OutpostIdentities List=outposts_list_outpost_identities Create=outposts_create_outpost_identity Get=outposts_get_outpost_identity Delete=outposts_delete_outpost_identity
-OutpostDevices List=outposts_list_outposts GetLogs=outposts_get_outpost_logs GetOAuthKey=outposts_get_outpost_oauth_key
-DerivedJobs List=configurations_list_configuration_derived_jobs GetLog=configurations_get_derived_job_log ListChains=configurations_list_derived_chains GetChain=configurations_get_derived_chain CountRunningChains=configurations_count_running_derived_chains
-Credentials List=credentials_list_credentials Create=credentials_create_credential Get=credentials_get_credential Update=credentials_patch_credential Replace=credentials_update_credential Delete=credentials_delete_credential Verify=credentials_verify_credential ListDependents=credentials_get_credential_dependents RemoveInstallation=credentials_remove_credential_installation
-CredentialTypes List=credentials_list_credential_types GetSetup=credentials_get_credential_setup
-DeclarativeSchemas Validate=declarative_schema_validate_declarative_schema
-DestinationRoutes List=destinations_list_destination_routes Create=destinations_create_destination_route Get=destinations_get_destination_route Update=destinations_update_destination_route Delete=destinations_delete_destination_route
-Rules List=findings_get_cartography_rules Get=findings_get_rule_details SetStatus=findings_update_rule_status
-CustomRules Create=findings_create_custom_rule Get=findings_get_custom_rule Update=findings_update_custom_rule Delete=findings_delete_custom_rule Test=findings_test_custom_rule ValidateQuery=findings_validate_custom_rule_query
-Findings List=findings_get_rule_results ListRemediated=findings_get_rule_history GetAcceptance=findings_get_finding_acceptance Accept=findings_set_finding_acceptance EndAcceptance=findings_unaccept_finding SetAcceptances=findings_batch_set_finding_acceptance Export=findings_get_findings_export
-Frameworks List=findings_list_frameworks Get=findings_get_framework SetStatus=findings_update_framework_status GetHistory=findings_get_framework_history GetHistories=findings_get_framework_histories GetSnapshot=findings_get_framework_history_detail
-Inventory GetSummary=inventory_get_inventory_summary ListAPIKeys=inventory_get_apikeys_inventory ListCertificates=inventory_get_certificates_inventory ListCodeRepositories=inventory_get_coderepositories_inventory ListComputeClusters=inventory_get_computeclusters_inventory ListComputeInstances=inventory_get_compute_instances_inventory ListContainerRegistries=inventory_get_containerregistries_inventory ListContainers=inventory_get_containers_inventory ListDatabases=inventory_get_databases_inventory ListDevices=inventory_get_devices_inventory ListDNSZones=inventory_get_dnszones_inventory ListFunctions=inventory_get_functions_inventory ListGroups=inventory_get_groups_inventory ListImages=inventory_get_images_inventory GetImageSBOM=inventory_get_image_sbom ListLoadBalancers=inventory_get_loadbalancers_inventory ListNetworkAccessControls=inventory_get_networkaccesscontrols_inventory ListObjectStorage=inventory_get_objectstorage_inventory ListPermissionRoles=inventory_get_permissionroles_inventory ListPublicIPs=inventory_get_publicips_inventory ListSecrets=inventory_get_secrets_inventory ListServiceAccounts=inventory_get_serviceaccounts_inventory ListTenants=inventory_get_tenants_inventory ListThirdPartyApps=inventory_get_thirdpartyapps_inventory ListUserAccounts=inventory_get_useraccounts_inventory ListUsers=inventory_get_users_inventory
-Issues List=issues_list_issues Count=issues_count_issues Get=issues_get_issue Dispatch=issues_dispatch_issue ReplaceOwners=issues_replace_issue_owners AddOwner=issues_add_issue_owner RemoveOwner=issues_remove_issue_owner Snooze=issues_snooze_issue Unsnooze=issues_unsnooze_issue OverrideTriageVector=issues_override_issue_triage_vector
-OwnerDecisions List=ownership_list_decisions Create=ownership_create_decision Get=ownership_get_decision Update=ownership_update_decision Clear=ownership_clear_decision ListEvents=ownership_list_decision_events
-OwnerExclusions List=ownership_list_exclusions Create=ownership_create_exclusion Get=ownership_get_exclusion Delete=ownership_remove_exclusion
-OwnerRecommendations List=ownership_list_recommendations
-Graph Query=query_execute_graph_query
-ModelQueries List=query_list_model_queries Get=query_get_model_query Delete=query_delete_model_query
-Scopes List=scopes_list_scopes Create=scopes_create_scope Get=scopes_get_scope Update=scopes_update_scope Delete=scopes_delete_scope
-Search Find=search_find_entities
-Settings GetAnalysis=analysis_get_analysis_settings UpdateAnalysis=analysis_update_analysis_settings GetAttackPaths=attack_path_get_attack_path_settings UpdateAttackPaths=attack_path_put_attack_path_settings GetOntology=ontology_get_ontology_settings UpdateOntology=ontology_update_ontology_settings GetAI=tenant_get_ai_config UpdateAI=tenant_update_ai_config GetAnalystAgent=tenant_get_analyst_agent_config UpdateAnalystAgent=tenant_update_analyst_agent_config GetIPAllowlist=tenant_get_ip_allowlist UpdateIPAllowlist=tenant_update_ip_allowlist GetScans=tenant_get_scan_config UpdateScans=tenant_update_scan_config
-Vulnerabilities List=vulnerabilities_list_vulnerabilities Get=vulnerabilities_get_vulnerability_details GetSummary=vulnerabilities_get_vulnerabilities_summary ListActionItems=vulnerabilities_list_cve_action_items ListContainers=vulnerabilities_list_cve_containers ListImages=vulnerabilities_list_cve_image_groups ListIssues=vulnerabilities_list_cve_issues ListPackages=vulnerabilities_list_cve_packages ListWorkloads=vulnerabilities_list_cve_running_on GetAcceptance=vulnerabilities_get_vulnerability_acceptance Accept=vulnerabilities_set_vulnerability_acceptance EndAcceptance=vulnerabilities_unaccept_vulnerability
-Packages List=vulnerabilities_list_packages Get=vulnerabilities_get_package_details GetSummary=vulnerabilities_get_packages_summary ListActionItems=vulnerabilities_list_package_action_items ListContainers=vulnerabilities_list_package_containers ListVulnerabilities=vulnerabilities_list_package_cves ListImages=vulnerabilities_list_package_image_groups ListIssues=vulnerabilities_list_package_issues ListWorkloads=vulnerabilities_list_package_running_on
-ActionItems List=vulnerabilities_list_action_items Get=vulnerabilities_get_action_item_detail GetSummary=vulnerabilities_get_action_items_summary ListVulnerabilities=vulnerabilities_list_action_item_cves ListImages=vulnerabilities_list_action_item_images ListIssues=vulnerabilities_list_action_item_issues ListPackages=vulnerabilities_list_action_item_packages
+# The names of everything that make generate writes. The public API of the SDK comes from
+# this file, so a changed name breaks programs that use it.
+#
+# make generate stops if the specification has something that this file must decide.
+
+# Each operation: its service and method, its ID in the specification, and the following
+# options.
+#
+#   params=TYPE        The type that holds the optional query parameters.
+#   item=SCHEMA        What a list holds, if the specification only gives a union.
+#   reads              A POST that changes nothing, so the SDK can repeat it. Check the
+#                      code of the API before you add it.
+#   shows-once=FIELD   A create whose secret is in the first response only.
+[operations]
+M2MApplications.List                       api_keys_list_workos_applications                          params=M2MApplicationListParams
+M2MApplications.Create                     api_keys_create_workos_application                         shows-once=client_secret
+M2MApplications.Get                        api_keys_get_workos_application
+M2MApplications.Update                     api_keys_update_workos_application
+M2MApplications.Delete                     api_keys_delete_workos_application
+M2MApplications.RotateSecret               api_keys_rotate_workos_application_credentials
+
+Neo4jUsers.List                            api_keys_list_neo4j_users
+Neo4jUsers.Create                          api_keys_create_neo4j_user                                 shows-once=password
+Neo4jUsers.Get                             api_keys_get_neo4j_user
+Neo4jUsers.Delete                          api_keys_delete_neo4j_user
+
+AttackPaths.List                           attack_path_list_attack_paths                              params=AttackPathListParams
+AttackPaths.Get                            attack_path_get_attack_path_details
+AttackPaths.GetSecurityScore               attack_path_get_security_score
+
+AttackPathScenarios.List                   attack_path_list_scenarios
+AttackPathScenarios.Create                 attack_path_create_scenario
+AttackPathScenarios.Get                    attack_path_get_scenario
+AttackPathScenarios.Delete                 attack_path_delete_scenario
+AttackPathScenarios.Preview                attack_path_preview_scenario                               reads
+AttackPathScenarios.ListNodeLabels         attack_path_list_scenario_labels
+AttackPathScenarios.GetCapabilities        attack_path_get_scenario_capabilities
+
+AuditEvents.List                           audit_list_events                                          params=AuditEventListParams
+
+Configurations.List                        configurations_list_configurations                         params=ConfigurationListParams
+Configurations.Create                      configurations_create_configuration
+Configurations.Get                         configurations_get_configuration
+Configurations.Update                      configurations_patch_configuration
+Configurations.Replace                     configurations_update_configuration
+Configurations.Delete                      configurations_delete_configuration                        params=ConfigurationDeleteParams
+Configurations.SetEnabled                  configurations_set_configuration_enabled
+Configurations.BindCredential              configurations_bind_credential
+Configurations.SetTrigger                  configurations_set_configuration_trigger
+Configurations.ListEvents                  configurations_list_configuration_events                   params=ConfigurationListEventsParams
+Configurations.ListKubernetesClusters      configurations_list_configuration_kubernetes_clusters      params=ConfigurationListKubernetesClustersParams
+
+ConfigurationRuns.List                     configurations_list_configuration_runs                     params=ConfigurationRunListParams
+ConfigurationRuns.Get                      configurations_get_configuration_run
+ConfigurationRuns.GetLog                   configurations_get_configuration_run_log                   params=ConfigurationRunGetLogParams
+
+ConfigurationTypes.List                    configurations_list_configuration_types
+ConfigurationTypes.GetForm                 configurations_get_configuration_type_form
+ConfigurationTypes.StartRuns               configurations_start_type_wave
+
+Outposts.List                              configurations_list_configuration_outposts                 params=OutpostListParams
+Outposts.Create                            configurations_create_outpost
+Outposts.Get                               configurations_get_outpost
+Outposts.Update                            configurations_update_outpost
+Outposts.Delete                            configurations_delete_outpost                              params=OutpostDeleteParams
+Outposts.Test                              configurations_test_outpost                                reads
+Outposts.GetSetup                          configurations_get_outpost_setup                           params=OutpostGetSetupParams
+Outposts.ListDependents                    configurations_get_outpost_dependents
+
+OutpostIdentities.List                     outposts_list_outpost_identities
+OutpostIdentities.Create                   outposts_create_outpost_identity
+OutpostIdentities.Get                      outposts_get_outpost_identity
+OutpostIdentities.Delete                   outposts_delete_outpost_identity
+
+OutpostDevices.List                        outposts_list_outposts
+OutpostDevices.GetLogs                     outposts_get_outpost_logs                                  params=OutpostDeviceGetLogsParams
+OutpostDevices.GetOAuthKey                 outposts_get_outpost_oauth_key
+
+DerivedJobs.List                           configurations_list_configuration_derived_jobs
+DerivedJobs.GetLog                         configurations_get_derived_job_log                         params=DerivedJobGetLogParams
+DerivedJobs.ListChains                     configurations_list_derived_chains                         params=DerivedJobListChainsParams
+DerivedJobs.GetChain                       configurations_get_derived_chain
+DerivedJobs.CountRunningChains             configurations_count_running_derived_chains
+
+Credentials.List                           credentials_list_credentials                               params=CredentialListParams
+Credentials.Create                         credentials_create_credential
+Credentials.Get                            credentials_get_credential
+Credentials.Update                         credentials_patch_credential
+Credentials.Replace                        credentials_update_credential
+Credentials.Delete                         credentials_delete_credential
+Credentials.Verify                         credentials_verify_credential
+Credentials.ListDependents                 credentials_get_credential_dependents
+Credentials.RemoveInstallation             credentials_remove_credential_installation
+
+CredentialTypes.List                       credentials_list_credential_types
+CredentialTypes.GetSetup                   credentials_get_credential_setup
+
+DeclarativeSchemas.Validate                declarative_schema_validate_declarative_schema             reads
+
+DestinationRoutes.List                     destinations_list_destination_routes                       params=DestinationRouteListParams
+DestinationRoutes.Create                   destinations_create_destination_route
+DestinationRoutes.Get                      destinations_get_destination_route
+DestinationRoutes.Update                   destinations_update_destination_route
+DestinationRoutes.Delete                   destinations_delete_destination_route
+
+Rules.List                                 findings_get_cartography_rules                             params=RuleListParams
+Rules.Get                                  findings_get_rule_details
+Rules.SetStatus                            findings_update_rule_status
+
+CustomRules.Create                         findings_create_custom_rule
+CustomRules.Get                            findings_get_custom_rule
+CustomRules.Update                         findings_update_custom_rule
+CustomRules.Delete                         findings_delete_custom_rule
+CustomRules.Test                           findings_test_custom_rule                                  reads
+CustomRules.ValidateQuery                  findings_validate_custom_rule_query                        reads
+
+Findings.List                              findings_get_rule_results                                  params=FindingListParams
+Findings.ListRemediated                    findings_get_rule_history                                  params=FindingListRemediatedParams
+Findings.GetAcceptance                     findings_get_finding_acceptance
+Findings.Accept                            findings_set_finding_acceptance
+Findings.EndAcceptance                     findings_unaccept_finding
+Findings.SetAcceptances                    findings_batch_set_finding_acceptance
+Findings.Export                            findings_get_findings_export
+
+Frameworks.List                            findings_list_frameworks                                   params=FrameworkListParams
+Frameworks.Get                             findings_get_framework
+Frameworks.SetStatus                       findings_update_framework_status
+Frameworks.GetHistory                      findings_get_framework_history
+Frameworks.GetHistories                    findings_get_framework_histories                           params=FrameworkGetHistoriesParams
+Frameworks.GetSnapshot                     findings_get_framework_history_detail
+
+Inventory.GetSummary                       inventory_get_inventory_summary
+Inventory.ListAPIKeys                      inventory_get_apikeys_inventory                            params=InventoryListParams item=APIKeyResult
+Inventory.ListCertificates                 inventory_get_certificates_inventory                       params=InventoryListParams item=CertificateResult
+Inventory.ListCodeRepositories             inventory_get_coderepositories_inventory                   params=InventoryListParams item=CodeRepositoryResult
+Inventory.ListComputeClusters              inventory_get_computeclusters_inventory                    params=InventoryListParams item=ComputeClusterResult
+Inventory.ListComputeInstances             inventory_get_compute_instances_inventory                  params=InventoryListParams item=ComputeInstanceResult
+Inventory.ListContainerRegistries          inventory_get_containerregistries_inventory                params=InventoryListParams item=ContainerRegistryResult
+Inventory.ListContainers                   inventory_get_containers_inventory                         params=InventoryListParams item=ContainerResult
+Inventory.ListDatabases                    inventory_get_databases_inventory                          params=InventoryListParams item=DatabaseResult
+Inventory.ListDevices                      inventory_get_devices_inventory                            params=InventoryListParams item=DeviceResult
+Inventory.ListDNSZones                     inventory_get_dnszones_inventory                           params=InventoryListParams item=DNSZoneResult
+Inventory.ListFunctions                    inventory_get_functions_inventory                          params=InventoryListParams item=FunctionResult
+Inventory.ListGroups                       inventory_get_groups_inventory                             params=InventoryListParams item=GroupResult
+Inventory.ListImages                       inventory_get_images_inventory                             params=InventoryListParams
+Inventory.GetImageSBOM                     inventory_get_image_sbom
+Inventory.ListLoadBalancers                inventory_get_loadbalancers_inventory                      params=InventoryListParams item=LoadBalancerResult
+Inventory.ListNetworkAccessControls        inventory_get_networkaccesscontrols_inventory              params=InventoryListParams item=NetworkAccessControlResult
+Inventory.ListObjectStorage                inventory_get_objectstorage_inventory                      params=InventoryListParams item=ObjectStorageResult
+Inventory.ListPermissionRoles              inventory_get_permissionroles_inventory                    params=InventoryListParams item=PermissionRoleResult
+Inventory.ListPublicIPs                    inventory_get_publicips_inventory                          params=InventoryListParams item=PublicIPResult
+Inventory.ListSecrets                      inventory_get_secrets_inventory                            params=InventoryListParams item=SecretResult
+Inventory.ListServiceAccounts              inventory_get_serviceaccounts_inventory                    params=InventoryListParams item=ServiceAccountResult
+Inventory.ListTenants                      inventory_get_tenants_inventory                            params=InventoryListParams item=TenantResult
+Inventory.ListThirdPartyApps               inventory_get_thirdpartyapps_inventory                     params=InventoryListParams item=ThirdPartyAppResult
+Inventory.ListUserAccounts                 inventory_get_useraccounts_inventory                       params=InventoryListParams item=AccountResult
+Inventory.ListUsers                        inventory_get_users_inventory                              params=InventoryListParams item=UserResult
+
+Issues.List                                issues_list_issues                                         params=IssueListParams
+Issues.Count                               issues_count_issues
+Issues.Get                                 issues_get_issue
+Issues.Dispatch                            issues_dispatch_issue
+Issues.ReplaceOwners                       issues_replace_issue_owners
+Issues.AddOwner                            issues_add_issue_owner
+Issues.RemoveOwner                         issues_remove_issue_owner
+Issues.Snooze                              issues_snooze_issue
+Issues.Unsnooze                            issues_unsnooze_issue
+Issues.OverrideTriageVector                issues_override_issue_triage_vector
+
+OwnerDecisions.List                        ownership_list_decisions                                   params=OwnerDecisionListParams
+OwnerDecisions.Create                      ownership_create_decision
+OwnerDecisions.Get                         ownership_get_decision
+OwnerDecisions.Update                      ownership_update_decision
+OwnerDecisions.Clear                       ownership_clear_decision
+OwnerDecisions.ListEvents                  ownership_list_decision_events                             params=OwnerDecisionListEventsParams
+
+OwnerExclusions.List                       ownership_list_exclusions                                  params=OwnerExclusionListParams
+OwnerExclusions.Create                     ownership_create_exclusion
+OwnerExclusions.Get                        ownership_get_exclusion
+OwnerExclusions.Delete                     ownership_remove_exclusion
+
+OwnerRecommendations.List                  ownership_list_recommendations                             params=OwnerRecommendationListParams
+
+Graph.Query                                query_execute_graph_query                                  reads
+
+ModelQueries.List                          query_list_model_queries                                   params=ModelQueryListParams
+ModelQueries.Get                           query_get_model_query
+ModelQueries.Delete                        query_delete_model_query
+
+Scopes.List                                scopes_list_scopes                                         params=ScopeListParams
+Scopes.Create                              scopes_create_scope
+Scopes.Get                                 scopes_get_scope
+Scopes.Update                              scopes_update_scope
+Scopes.Delete                              scopes_delete_scope
+
+Search.Find                                search_find_entities                                       params=SearchFindParams
+
+Settings.GetAnalysis                       analysis_get_analysis_settings
+Settings.UpdateAnalysis                    analysis_update_analysis_settings
+Settings.GetAttackPaths                    attack_path_get_attack_path_settings
+Settings.UpdateAttackPaths                 attack_path_put_attack_path_settings
+Settings.GetOntology                       ontology_get_ontology_settings
+Settings.UpdateOntology                    ontology_update_ontology_settings
+Settings.GetAI                             tenant_get_ai_config
+Settings.UpdateAI                          tenant_update_ai_config
+Settings.GetAnalystAgent                   tenant_get_analyst_agent_config
+Settings.UpdateAnalystAgent                tenant_update_analyst_agent_config
+Settings.GetIPAllowlist                    tenant_get_ip_allowlist
+Settings.UpdateIPAllowlist                 tenant_update_ip_allowlist
+Settings.GetScans                          tenant_get_scan_config
+Settings.UpdateScans                       tenant_update_scan_config
+
+Vulnerabilities.List                       vulnerabilities_list_vulnerabilities                       params=VulnerabilityListParams
+Vulnerabilities.Get                        vulnerabilities_get_vulnerability_details
+Vulnerabilities.GetSummary                 vulnerabilities_get_vulnerabilities_summary
+Vulnerabilities.ListActionItems            vulnerabilities_list_cve_action_items                      params=VulnerabilityListActionItemsParams
+Vulnerabilities.ListContainers             vulnerabilities_list_cve_containers                        params=VulnerabilityListContainersParams
+Vulnerabilities.ListImages                 vulnerabilities_list_cve_image_groups                      params=VulnerabilityListImagesParams
+Vulnerabilities.ListIssues                 vulnerabilities_list_cve_issues                            params=VulnerabilityListIssuesParams
+Vulnerabilities.ListPackages               vulnerabilities_list_cve_packages                          params=VulnerabilityListPackagesParams
+Vulnerabilities.ListWorkloads              vulnerabilities_list_cve_running_on                        params=VulnerabilityListWorkloadsParams
+Vulnerabilities.GetAcceptance              vulnerabilities_get_vulnerability_acceptance
+Vulnerabilities.Accept                     vulnerabilities_set_vulnerability_acceptance
+Vulnerabilities.EndAcceptance              vulnerabilities_unaccept_vulnerability
+
+Packages.List                              vulnerabilities_list_packages                              params=PackageListParams
+Packages.Get                               vulnerabilities_get_package_details                        params=PackageGetParams
+Packages.GetSummary                        vulnerabilities_get_packages_summary
+Packages.ListActionItems                   vulnerabilities_list_package_action_items                  params=PackageListActionItemsParams
+Packages.ListContainers                    vulnerabilities_list_package_containers                    params=PackageListContainersParams
+Packages.ListVulnerabilities               vulnerabilities_list_package_cves                          params=PackageListVulnerabilitiesParams
+Packages.ListImages                        vulnerabilities_list_package_image_groups                  params=PackageListImagesParams
+Packages.ListIssues                        vulnerabilities_list_package_issues                        params=PackageListIssuesParams
+Packages.ListWorkloads                     vulnerabilities_list_package_running_on                    params=PackageListWorkloadsParams
+
+ActionItems.List                           vulnerabilities_list_action_items                          params=ActionItemListParams
+ActionItems.Get                            vulnerabilities_get_action_item_detail
+ActionItems.GetSummary                     vulnerabilities_get_action_items_summary
+ActionItems.ListVulnerabilities            vulnerabilities_list_action_item_cves                      params=ActionItemListVulnerabilitiesParams
+ActionItems.ListImages                     vulnerabilities_list_action_item_images                    params=ActionItemListImagesParams
+ActionItems.ListIssues                     vulnerabilities_list_action_item_issues                    params=ActionItemListIssuesParams
+ActionItems.ListPackages                   vulnerabilities_list_action_item_packages                  params=ActionItemListPackagesParams
+# Each schema and its type in Go. Schemas can share a type if their fields are the same.
+#
+#   Page   One page of a list, without anything else.
+#   -      No type. The SDK reads it by hand.
+[types]
+MessageResponse                                -
+ActionItemDetailResponse                       ActionItem
+ActionItemDetailMetadata                       ActionItemMetadata
+ActionItemPackage                              ActionItemPackage
+ActionItemSummary                              ActionItemSummary
+ActionItemsSummaryResponse                     ActionItemTotals
+CVEInfo                                        ActionItemVulnerability
+ContainerInfo                                  AffectedContainer
+AffectedPackage                                AffectedPackage
+RunningWorkloadRow                             AffectedWorkload
+AIConfigResponse                               AISettings
+AIConfigRequest                                AISettingsParams
+AksClusterTarget                               AKSClusterTarget
+AnalysisSettingsResponse                       AnalysisSettings
+AnalysisSettingsUpdate                         AnalysisSettingsParams
+AnalystAgentActionsConfig                      AnalystAgentActions
+AnalystAgentActionsConfigRequest               AnalystAgentActionsParams
+AnalystAgentAssignOwnerConfig                  AnalystAgentAssignOwner
+AnalystAgentAssignOwnerConfigRequest           AnalystAgentAssignOwnerParams
+AnalystAgentRemediateConfig                    AnalystAgentRemediate
+AnalystAgentRemediateConfigRequest             AnalystAgentRemediateParams
+AnalystAgentReprioritizeConfig                 AnalystAgentReprioritize
+AnalystAgentReprioritizeConfigRequest          AnalystAgentReprioritizeParams
+AnalystAgentConfig                             AnalystAgentSettings
+AnalystAgentConfigRequest                      AnalystAgentSettingsParams
+AnchorCandidate                                AnchorCandidate
+ApplicabilityDimension                         ApplicabilityDimension
+ApplicabilityDimensionRequest                  ApplicabilityDimension
+AttackPathDetailsResponse                      AttackPath
+AttackPathContextResponse                      AttackPathContext
+AttackPathNodeInfoResponse                     AttackPathNode
+ScenarioSummaryResponse                        AttackPathScenario
+ScenarioCapabilitiesResponse                   AttackPathScenarioCapabilities
+ScenarioRequest                                AttackPathScenarioParams
+ScenarioPreviewResponse                        AttackPathScenarioPreview
+AttackPathSettingsResponse                     AttackPathSettings
+AttackPathSettingsUpdate                       AttackPathSettingsParams
+AttackPathSignalMetadata                       AttackPathSignalMetadata
+AttackPathStepResponse                         AttackPathStep
+AttackPathSummaryResponse                      AttackPathSummary
+AuditActionResponse                            AuditAction
+AuditActorResponse                             AuditActor
+AuditAuthMechanism                             AuditAuthMechanism
+AuditChangeResponse                            AuditChange
+AuditDataAccessResponse                        AuditDataAccess
+AuditEventResponse                             AuditEvent
+AuditEventsPageResponse                        AuditEventPage
+AuditFieldChangeResponse                       AuditFieldChange
+AuditHttpResponse                              AuditHTTP
+AuditOutcome                                   AuditOutcome
+AuditResourceResponse                          AuditResource
+AuditServiceResponse                           AuditService
+AuditSubjectType                               AuditSubjectType
+AwsSecretsManagerRef                           AWSSecretsManagerRef
+BindingResponse                                Binding
+ConfigurationBindingPut                        BindingParams
+BlastRadiusDimension                           BlastRadiusDimension
+BlastRadiusDimensionRequest                    BlastRadiusDimension
+BusinessCriticalityDimension                   BusinessCriticalityDimension
+BusinessCriticalityDimensionRequest            BusinessCriticalityDimension
+FrameworkComplianceDataPointResponse           ComplianceDataPoint
+FrameworkComplianceDataPointDetailResponse     ComplianceDataPointDetails
+ConfigurationResponse                          Configuration
+BindingRequest                                 ConfigurationBindCredentialParams
+ConfigurationCreateRequest                     ConfigurationCreateParams
+ConfigurationEventResponse                     ConfigurationEvent
+ConfigurationUpdateRequest                     ConfigurationReplaceParams
+RunResponse                                    ConfigurationRun
+RunTargetResponse                              ConfigurationRunTarget
+ConfigurationEnabledRequest                    ConfigurationSetEnabledParams
+TriggerRequest                                 ConfigurationSetTriggerParams
+ConfigurationTypeSummaryResponse               ConfigurationType
+ExecutionSupportResponse                       ConfigurationTypeExecution
+ConfigurationTypeFormResponse                  ConfigurationTypeForm
+ConfigurationTypeListResponse                  ConfigurationTypePage
+ConfigurationPatchRequest                      ConfigurationUpdateParams
+CoveredTarget                                  CoveredTarget
+CredentialResponse                             Credential
+CredentialCreateRequest                        CredentialCreateParams
+CredentialDependentResponse                    CredentialDependent
+CredentialUpdateRequest                        CredentialReplaceParams
+CredentialSetup                                CredentialSetup
+SetupValue                                     CredentialSetupValue
+RequirementSlotResponse                        CredentialSlot
+CredentialTypeResponse                         CredentialType
+CredentialCatalogResponse                      CredentialTypePage
+CredentialPatchRequest                         CredentialUpdateParams
+CustomRuleResponse                             CustomRule
+DeleteCustomRuleResponse                       CustomRuleDeletion
+CustomFactResponse                             CustomRuleFact
+CustomFactRequest                              CustomRuleFactParams
+CustomRuleFactTestResult                       CustomRuleFactTest
+CustomRuleRequest                              CustomRuleParams
+ValidateCustomRuleQueryResponse                CustomRuleQueryValidation
+CustomReferenceRequest                         CustomRuleReference
+CustomReferenceResponse                        CustomRuleReference
+CustomRuleTestResponse                         CustomRuleTest
+CustomRuleTestCollision                        CustomRuleTestCollision
+CustomRuleTestFinding                          CustomRuleTestFinding
+ValidateCustomRuleQueryRequest                 CustomRuleValidateQueryParams
+ValidationErrorResponse                        DeclarativeSchemaError
+ValidateSchemaRequest                          DeclarativeSchemaValidateParams
+ValidateSchemaResponse                         DeclarativeSchemaValidation
+ValidationWarningResponse                      DeclarativeSchemaWarning
+ChainResponse                                  DerivedChain
+ChainJobResponse                               DerivedChainJob
+ChainReadResponse                              DerivedChainRead
+ChainConfigurationRunResponse                  DerivedChainRun
+ChainTriggerResponse                           DerivedChainTrigger
+ChainWaitResponse                              DerivedChainWait
+DerivedJobResponse                             DerivedJob
+RouteResponse                                  DestinationRoute
+RouteCreate                                    DestinationRouteCreateParams
+RouteUpdate                                    DestinationRouteUpdateParams
+EksClusterTarget                               EKSClusterTarget
+EnvironmentDimension                           EnvironmentDimension
+EnvironmentDimensionRequest                    EnvironmentDimension
+ErrorResponse                                  -
+EvidenceStrengthDimension                      EvidenceStrengthDimension
+EvidenceStrengthDimensionRequest               EvidenceStrengthDimension
+ExploitRef                                     Exploit
+ExploitabilityDimension                        ExploitabilityDimension
+ExploitabilityDimensionRequest                 ExploitabilityDimension
+ExploitMaturity                                ExploitMaturity
+SubImageSingleRuleResponse                     ExportedRule
+ExposureDimension                              ExposureDimension
+ExposureDimensionRequest                       ExposureDimension
+ExternalRef                                    ExternalReference
+FacetDeclarationResponse                       Facet
+SubImageFindingResponse                        Finding
+FindingAcceptanceResultItem                    FindingAcceptance
+UpdateFindingAcceptanceResponse                FindingAcceptances
+BatchSetFindingAcceptanceRequest               FindingSetAcceptancesParams
+FindingsExportResponse                         FindingsExport
+FindingSignalMetadata                          FindingSignalMetadata
+FixabilityDimension                            FixabilityDimension
+FixabilityDimensionRequest                     FixabilityDimension
+FormField                                      FormField
+FrameworkResponse                              Framework
+FrameworkHistoriesResponse                     FrameworkHistories
+FrameworkHistoryResponse                       FrameworkHistory
+SubImageFrameworkReferenceResponse             FrameworkReference
+UpdateFrameworkStatusRequest                   FrameworkSetStatusParams
+FrameworkHistoryDetailResponse                 FrameworkSnapshot
+GkeClusterTarget                               GKEClusterTarget
+GraphNode                                      GraphNode
+GraphQueryRequest                              GraphQueryParams
+GraphQueryResponse                             GraphQueryResult
+GraphRelationship                              GraphRelationship
+GraphReturnMode                                GraphReturnMode
+AccountResult                                  InventoryAccount
+APIKeyResult                                   InventoryAPIKey
+CertificateResult                              InventoryCertificate
+CodeRepositoryResult                           InventoryCodeRepository
+ComputeClusterResult                           InventoryComputeCluster
+ComputeInstanceResult                          InventoryComputeInstance
+ContainerResult                                InventoryContainer
+ContainerRegistryResult                        InventoryContainerRegistry
+DatabaseResult                                 InventoryDatabase
+DeviceResult                                   InventoryDevice
+DNSZoneResult                                  InventoryDNSZone
+FunctionResult                                 InventoryFunction
+GroupResult                                    InventoryGroup
+ImageResult                                    InventoryImage
+LoadBalancerResult                             InventoryLoadBalancer
+NetworkAccessControlResult                     InventoryNetworkAccessControl
+ObjectStorageResult                            InventoryObjectStorage
+PermissionRoleResult                           InventoryPermissionRole
+PublicIPResult                                 InventoryPublicIP
+SecretResult                                   InventorySecret
+ServiceAccountResult                           InventoryServiceAccount
+InventorySummaryResponse                       InventorySummary
+TenantResult                                   InventoryTenant
+ThirdPartyAppResult                            InventoryThirdPartyApp
+UserResult                                     InventoryUser
+IpAllowlistResponse                            IPAllowlist
+IpAllowlistEntryResponse                       IPAllowlistEntry
+IpAllowlistEntry                               IPAllowlistEntryParams
+IpAllowlistRequest                             IPAllowlistParams
+IssueResponse                                  Issue
+IssueActionItem                                IssueActionItem
+AnalystReviewedEvent                           IssueAnalystReviewedEvent
+AnalystReviewedMetadata                        IssueAnalystReviewedMetadata
+IssueClosedEvent                               IssueClosedEvent
+IssueClosedMetadata                            IssueClosedMetadata
+IssueCountResponse                             IssueCounts
+IssueCreatedEvent                              IssueCreatedEvent
+IssueCreatedMetadata                           IssueCreatedMetadata
+IssueDetailResponse                            IssueDetails
+IssueDispatchResponse                          IssueDispatch
+IssueDispatchRequest                           IssueDispatchParams
+LifecycleEventAuthor                           IssueEventAuthor
+LifecycleExternalRef                           IssueEventReference
+LifecycleSignalRef                             IssueEventSignal
+EvidenceChangeMetadata                         IssueEvidenceMetadata
+ExternalReferenceClosedEvent                   IssueExternalReferenceClosedEvent
+ExternalReferenceStatusChangedEvent            IssueExternalReferenceStatusChangedEvent
+ExternalReferenceUpdatedEvent                  IssueExternalReferenceUpdatedEvent
+IssueLink                                      IssueLink
+IssueListMetadata                              IssueListCounts
+IssueMetadataResponse                          IssueMetadata
+TriageVectorOverrideRequest                    IssueOverrideTriageVectorParams
+OwnerAddedEvent                                IssueOwnerAddedEvent
+OwnerChangedMetadata                           IssueOwnerMetadata
+OwnerRemovedEvent                              IssueOwnerRemovedEvent
+IssueListResponse                              IssuePage
+PrimaryEvidenceAddedEvent                      IssuePrimaryEvidenceAddedEvent
+PrimaryEvidenceRemovedEvent                    IssuePrimaryEvidenceRemovedEvent
+PriorityChangedEvent                           IssuePriorityChangedEvent
+PriorityChangedMetadata                        IssuePriorityChangedMetadata
+ExternalRefStatusChangedMetadata               IssueReferenceStatusChangedMetadata
+RemediationPROpenedEvent                       IssueRemediationPROpenedEvent
+RemediationPROpenedMetadata                    IssueRemediationPROpenedMetadata
+IssueReopenedEvent                             IssueReopenedEvent
+IssueReopenedMetadata                          IssueReopenedMetadata
+IssueOwnersUpdateRequest                       IssueReplaceOwnersParams
+RouteConfigErrorEvent                          IssueRouteConfigErrorEvent
+RouteConfigErrorMetadata                       IssueRouteConfigErrorMetadata
+RoutedEvent                                    IssueRoutedEvent
+RouteFailedEvent                               IssueRouteFailedEvent
+RouteFailedMetadata                            IssueRouteFailedMetadata
+RouteMetadata                                  IssueRouteMetadata
+RouteRateLimitedEvent                          IssueRouteRateLimitedEvent
+RouteRateLimitedMetadata                       IssueRouteRateLimitedMetadata
+SeverityChangedEvent                           IssueSeverityChangedEvent
+SeverityChangedMetadata                        IssueSeverityChangedMetadata
+IssueSignal                                    IssueSignal
+IssueSnooze                                    IssueSnooze
+IssueSnoozedEvent                              IssueSnoozedEvent
+IssueSnoozedMetadata                           IssueSnoozedMetadata
+IssueSnoozeRequest                             IssueSnoozeParams
+IssueSortBy                                    IssueSortBy
+IssueSummaryResponse                           IssueSummary
+SupportingEvidenceAddedEvent                   IssueSupportingEvidenceAddedEvent
+SupportingEvidenceRemovedEvent                 IssueSupportingEvidenceRemovedEvent
+TriageVectorOverriddenEvent                    IssueTriageVectorOverriddenEvent
+TriageVectorOverriddenMetadata                 IssueTriageVectorOverriddenMetadata
+IssueUnsnoozedEvent                            IssueUnsnoozedEvent
+IssueUnsnoozedMetadata                         IssueUnsnoozedMetadata
+IssueUser                                      IssueUser
+KubernetesClusterResponse                      KubernetesCluster
+KubernetesClusterFix                           KubernetesClusterFix
+KubernetesClusterOutpost                       KubernetesClusterOutpost
+KubernetesClustersResponse                     KubernetesClusterPage
+WorkOSApplicationResponse                      M2MApplication
+CreateWorkOSApplicationRequest                 M2MApplicationCreateParams
+UpdateWorkOSApplicationRequest                 M2MApplicationUpdateParams
+ModelQueryItem                                 ModelQuery
+Module                                         RuleModule
+Neo4jApiKeyResponse                            Neo4jUser
+CreateNeo4jUserRequest                         Neo4jUserCreateParams
+NoSecretRef                                    NoSecretRef
+OntologySettingsResponse                       OntologySettings
+OntologySettingsUpdate                         OntologySettingsParams
+OntologySourceOption                           OntologySource
+OutpostResponse                                Outpost
+OutpostCreateRequest                           OutpostCreateParams
+OutpostDependentResponse                       OutpostDependent
+Outpost                                        OutpostDevice
+OutpostIdentity                                OutpostIdentity
+OutpostIdentityCreateRequest                   OutpostIdentityCreateParams
+OutpostLogsResponse                            OutpostLogs
+OutpostOAuthKeyResponse                        OutpostOAuthKey
+OutpostSetupResponse                           OutpostSetup
+OutpostSlotResponse                            OutpostSlot
+OutpostTestResponse                            OutpostTest
+OutpostTestRequest                             OutpostTestParams
+OutpostRequest                                 OutpostUpdateParams
+OwnerDecisionResponse                          OwnerDecision
+OwnerDecisionRequest                           OwnerDecisionCreateParams
+OwnerDecisionEventResponse                     OwnerDecisionEvent
+OwnerDecisionUpdateRequest                     OwnerDecisionUpdateParams
+OwnerExclusionResponse                         OwnerExclusion
+OwnerExclusionRequest                          OwnerExclusionCreateParams
+OwnerRecommendationResponse                    OwnerRecommendation
+PackageDetailResponse                          Package
+PackageFixability                              PackageFixability
+PackageSortBy                                  PackageSortBy
+PackageListItem                                PackageSummary
+PackageSummaryResponse                         PackageTotals
+CVEVulnerability                               PackageVulnerability
+ActionItemPackagePage                          Page
+ActionItemSummaryPage                          Page
+AffectedPackagePage                            Page
+AttackPathsResponse                            Page
+CVEInfoPage                                    Page
+CVEListItemPage                                Page
+CVEVulnerabilityPage                           Page
+ChainResponsePage                              Page
+ConfigurationEventResponsePage                 Page
+ConfigurationOutpostsResponse                  Page
+ConfigurationResponsePage                      Page
+ContainerInfoPage                              Page
+CredentialDependentsResponse                   Page
+CredentialResponsePage                         Page
+DerivedJobsResponse                            Page
+FrameworkResponsePage                          Page
+ImagePage                                      Page
+InventoryPage                                  Page
+ModelQueryItemPage                             Page
+Neo4jUserList                                  Page
+OutpostDependentsResponse                      Page
+OutpostIdentitiesResponse                      Page
+OutpostsResponse                               Page
+OwnerDecisionEventsResponse                    Page
+OwnerDecisionsResponse                         Page
+OwnerExclusionsResponse                        Page
+OwnerRecommendationsResponse                   Page
+PackageListItemPage                            Page
+RoutesResponse                                 Page
+RuleHistoryPageResponse                        Page
+RuleResultsPageResponse                        Page
+RunResponsePage                                Page
+RunningWorkloadRowPage                         Page
+ScenarioLabelsResponse                         Page
+ScenariosResponse                              Page
+ScopesResponse                                 Page
+VulnerabilityImagePage                         Page
+WorkOSApplicationsResponse                     Page
+Permission                                     Permission
+Coverage                                       PermissionCoverage
+Readiness                                      Readiness
+Reason                                         ReadinessReason
+ReasonSubject                                  ReadinessSubject
+SubImageArchivedFindingResponse                RemediatedFinding
+ActionType                                     RemediationActionType
+RemediationConfidence                          RemediationConfidence
+RemediationPackageRef                          RemediationPackage
+RemediationStep                                RemediationStep
+RiskAcceptanceResponse                         RiskAcceptance
+RiskAcceptanceRequest                          RiskAcceptanceParams
+FactorResponse                                 RiskFactor
+SubImageRuleDetailResponse                     Rule
+RuleErrorCode                                  RuleErrorCode
+RuleExecStatus                                 RuleExecStatus
+SubImageRulesSummaryResponse                   RulePage
+SubImageRuleReference                          RuleReference
+UpdateRuleStatusRequest                        RuleSetStatusParams
+UpdateRuleStatusResponse                       RuleStatus
+SubImageRuleSummaryResponse                    RuleSummary
+RunningChainsResponse                          RunningDerivedChains
+ScanConfig                                     ScanSettings
+ScanConfigRequest                              ScanSettingsParams
+ScopeResponse                                  Scope
+ScopeCondition                                 ScopeCondition
+ScopeCreateRequest                             ScopeCreateParams
+ScopeFilter                                    ScopeFilter
+ScopeKeyFormat                                 ScopeKeyFormat
+ScopeUpdateRequest                             ScopeUpdateParams
+IssueSearchHit                                 SearchHit
+SearchResponse                                 SearchResults
+SecretStoreResponse                            SecretStore
+SecurityScoreResponse                          SecurityScore
+SecurityScoreDataPointResponse                 SecurityScorePoint
+SelfManagedClusterTarget                       SelfManagedClusterTarget
+ServerTarget                                   ServerTarget
+SizingResponse                                 Sizing
+SortOrder                                      SortOrder
+SuggestedOwner                                 SuggestedOwner
+SuggestedOwnership                             SuggestedOwners
+TriageVector                                   TriageVector
+TriageVectorDimensionChange                    TriageVectorDimensionChange
+TriggerResponse                                Trigger
+TriggerTypeSummaryResponse                     TriggerType
+Description                                    TypeDescription
+UserRef                                        UserRef
+VaultSecretRef                                 VaultSecretRef
+VerifiedPermission                             VerifiedPermission
+CVEDetailResponse                              Vulnerability
+VulnerabilityImage                             VulnerabilityImage
+VulnerabilitySignalMetadata                    VulnerabilitySignalMetadata
+VulnerabilitySortBy                            VulnerabilitySortBy
+CVEListItem                                    VulnerabilitySummary
+VulnerabilitiesSummaryResponse                 VulnerabilityTotals
+WaveResponse                                   Wave
+WorkloadChainNode                              WorkloadChainNode
+RunningWorkloadStep                            WorkloadStep
+
+# Each set of values, and where the specification uses it: SCHEMA.FIELD or
+# OPERATION.PARAMETER. A word that starts with a plus sign adds a value that the
+# specification mentions only in its text.
+[enums]
+AttackPathType                  AttackPathContextResponse.type
+AuthMethod                      Permission.output
+BlastRadius                     BlastRadiusDimension.value BlastRadiusDimensionRequest.value
+BusinessCriticality             BusinessCriticalityDimension.value BusinessCriticalityDimensionRequest.value
+Applicability                   ApplicabilityDimension.value ApplicabilityDimensionRequest.value
+ConfigurationEventKind          ConfigurationEventResponse.kind
+ConfigurationRunStatus          RunResponse.status ChainConfigurationRunResponse.status KubernetesClustersResponse.latest_run_status
+ConfigurationRunTargetStatus    RunTargetResponse.status
+CredentialConsumer              CredentialCreateRequest.allowed_consumers CredentialResponse.allowed_consumers
+CredentialStatus                CredentialResponse.status
+CredentialAcquisition           CredentialTypeResponse.acquisition
+CredentialPrimitive             CredentialTypeResponse.primitive
+CredentialSetupValueKind        SetupValue.kind
+CustomRuleQueryType             ValidateCustomRuleQueryRequest.query_type
+DerivedChainStatus              ChainResponse.status
+DerivedChainJobStatus           ChainJobResponse.status
+DerivedChainWaitKind            ChainWaitResponse.kind
+DerivedChainWaitStatus          ChainWaitResponse.status
+DestinationEventKind            RouteResponse.event_kind destinations_list_destination_routes.event_kind
+DestinationType                 RouteCreate.destination RouteUpdate.destination RouteResponse.destination IssueDispatchResponse.destination
+Environment                     EnvironmentDimension.value EnvironmentDimensionRequest.value
+EvidenceStrength                EvidenceStrengthDimension.value EvidenceStrengthDimensionRequest.value
+Exploitability                  ExploitabilityDimension.value ExploitabilityDimensionRequest.value
+Exposure                        ExposureDimension.value ExposureDimensionRequest.value
+ExternalReferenceProvider       ExternalRef.provider ExternalRefStatusChangedMetadata.provider
+ExternalReferenceStatus         ExternalRef.status ExternalRefStatusChangedMetadata.new_status ExternalRefStatusChangedMetadata.old_status
+Fixability                      FixabilityDimension.value FixabilityDimensionRequest.value
+IssueDispatchAction             IssueDispatchRequest.action IssueDispatchResponse.action
+IssueState                      IssueSummaryResponse.state IssueResponse.state IssueSearchHit.state issues_list_issues.state +all
+KubernetesClusterAction         KubernetesClusterFix.action
+KubernetesClusterKind           KubernetesClusterResponse.kind
+KubernetesClusterStatus         KubernetesClusterResponse.status configurations_list_configuration_kubernetes_clusters.status
+OutpostTargetKind               OutpostSlotResponse.target_kind
+OutpostTestResult               OutpostTestResponse.result
+OwnerConfidence                 SuggestedOwner.confidence OwnerRecommendationResponse.confidence ownership_list_recommendations.confidence
+OwnerDecisionAction             OwnerDecisionEventResponse.action
+OwnerDecisionScopeType          OwnerDecisionRequest.scope_type OwnerDecisionResponse.scope_type OwnerRecommendationResponse.decision_scope ownership_list_decisions.scope_type
+OwnerDecisionSource             OwnerDecisionResponse.decided_via OwnerDecisionEventResponse.via
+OwnerDecisionState              OwnerDecisionRequest.state OwnerDecisionUpdateRequest.state OwnerDecisionResponse.state OwnerDecisionEventResponse.previous_state ownership_list_decisions.state SuggestedOwner.decision
+OwnerRecommendationState        OwnerRecommendationResponse.state ownership_list_recommendations.state
+OwnerType                       OwnerDecisionRequest.owner_type OwnerExclusionRequest.owner_type OwnerDecisionResponse.owner_type OwnerDecisionEventResponse.owner_type OwnerExclusionResponse.owner_type OwnerRecommendationResponse.owner_type SuggestedOwner.kind
+PermissionCoverageKind          Coverage.kind
+ReadinessStatus                 Readiness.status
+ReadinessSubjectKind            ReasonSubject.kind
+RemediationState                IssueMetadataResponse.remediation_state
+ScopeField                      ScopeCondition.field
+ScopeMode                       ScopeFilter.mode
+SecretStoreKind                 SecretStoreResponse.kind
+SignalStatus                    IssueSignal.status
+SignalType                      IssueSignal.signal_type IssueActionItem.type IssueCreatedMetadata.signal_type LifecycleSignalRef.signal_type issues_list_issues.signal_type
+
+# Each value that can have one of several shapes. The type gets an Unknown variant.
+[unions]
+InventoryAPIKeyOwner            APIKeyResult.owner
+IssueEvent                      IssueResponse.lifecycle_events
+OutpostTarget                   OutpostCreateRequest.target OutpostRequest.target OutpostResponse.target OutpostTestResponse.cluster
+SecretRef                       CredentialResponse.secret_ref
+SignalMetadata                  IssueSignal.signal_metadata
+
+# Fields whose name or type isn't the usual one. An item's own ID is ID. A name that
+# starts with a small letter is one of an argument.
+#
+#   type=TYPE   A type of the SDK that is written by hand, int64, or string. A string that
+#               the specification names like a secret needs type=Secret, or type=string if
+#               it isn't one.
+#   embed       The fields of the value count as fields of the type itself.
+[fields]
+search_find_entities.q                              query
+AuditEventResponse.event_id                         ID
+ChainResponse.wave_id                               ID
+ConfigurationEventResponse.event_id                 ID
+ConfigurationResponse.configuration_id              ID
+CredentialResponse.credential_id                    ID
+DerivedJobResponse.job_id                           ID
+OutpostResponse.outpost_id                          ID
+OwnerDecisionEventResponse.event_id                 ID
+OwnerDecisionResponse.decision_id                   ID
+OwnerExclusionResponse.exclusion_id                 ID
+RouteResponse.route_id                              ID
+RunResponse.run_id                                  ID
+ScopeResponse.scope_id                              ID
+TriggerResponse.trigger_id                          ID
+WaveResponse.wave_id                                ID
+WorkOSApplicationResponse.app_id                    ID
+
+CVEDetailResponse.firstseen                         FirstSeen
+CVEDetailResponse.lastupdated                       LastUpdated
+CVEVulnerability.firstseen                          FirstSeen
+CVEVulnerability.lastupdated                        LastUpdated
+AccountResult.lastactivity                          LastActivity
+CodeRepositoryResult.fullname                       FullName
+InventorySummaryResponse.apikeys                    APIKeys
+InventorySummaryResponse.coderepositories           CodeRepositories
+InventorySummaryResponse.computeclusters            ComputeClusters
+InventorySummaryResponse.containerregistries        ContainerRegistries
+InventorySummaryResponse.dnszones                   DNSZones
+InventorySummaryResponse.loadbalancers              LoadBalancers
+InventorySummaryResponse.networkaccesscontrols      NetworkAccessControls
+InventorySummaryResponse.objectstorage              ObjectStorage
+InventorySummaryResponse.permissionroles            PermissionRoles
+InventorySummaryResponse.publicips                  PublicIPs
+InventorySummaryResponse.serviceaccounts            ServiceAccounts
+InventorySummaryResponse.thirdpartyapps             ThirdPartyApps
+InventorySummaryResponse.useraccounts               UserAccounts
+IssueListResponse.metadata                          IssueListCounts embed
+
+ContainerRegistryResult.size_bytes                  SizeBytes type=int64
+GraphNode.node_id                                   NodeID type=int64
+GraphRelationship.end                               End type=int64
+GraphRelationship.start                             Start type=int64
+CredentialCreateRequest.secret                      Secret type=CredentialSecret
+CredentialPatchRequest.secret                       Secret type=CredentialSecret
+CredentialUpdateRequest.secret                      Secret type=CredentialSecret
+Neo4jApiKeyResponse.password                        Password type=Secret
+OutpostOAuthKeyResponse.oauth_key                   OAuthKey type=Secret
+WorkOSApplicationResponse.client_secret             ClientSecret type=Secret
+
+# Whether null means something else than leaving out the field, for each optional field of
+# a PUT or a PATCH that can be null. Check the code of the API before you add one. A yes
+# makes the field a Nullable.
+[nullable]
+AIConfigRequest.company_context                     yes
+AttackPathSettingsUpdate.transition_write_concurrency no
+AwsSecretsManagerRef.via_credential_id              no
+ConfigurationBindingPut.credential_id               no
+ConfigurationPatchRequest.enabled                   no
+ConfigurationPatchRequest.expected_revision         no
+ConfigurationPatchRequest.outpost_id                yes
+ConfigurationPatchRequest.target_outpost_ids        yes
+ConfigurationUpdateRequest.outpost_id               yes
+ConfigurationUpdateRequest.target_outpost_ids       yes
+CredentialPatchRequest.expected_revision            no
+CredentialPatchRequest.name                         yes
+CredentialPatchRequest.secret                       no
+CredentialPatchRequest.secret_ref                   no
+CredentialUpdateRequest.expected_revision           no
+CredentialUpdateRequest.secret                      no
+CredentialUpdateRequest.secret_ref                  no
+CustomFactRequest.display_field                     no
+CustomFactRequest.identity_fields                   no
+CustomRuleRequest.output_fields                     no
+OutpostRequest.target                               no
+OwnerDecisionUpdateRequest.reason                   no
+RiskAcceptanceRequest.accepted_reason               no
+RiskAcceptanceRequest.accepted_until                no
+RouteUpdate.destination                             no
+RouteUpdate.enabled                                 no
+RouteUpdate.filter                                  yes
+RouteUpdate.name                                    no
+RouteUpdate.settings                                no
+ScopeUpdateRequest.filter                           no
+ScopeUpdateRequest.name                             no
+ServerTarget.url                                    no
+UpdateRuleStatusRequest.disabled_reason             no
+UpdateRuleStatusRequest.disabled_until              no
+UpdateWorkOSApplicationRequest.description          no
+UpdateWorkOSApplicationRequest.name                 no
+UpdateWorkOSApplicationRequest.role                 no
+
+# What the documentation of a method says at its end, in addition to the specification.
+[notes]
+configurations_start_type_wave  In this SDK, [DerivedJobsService.GetChain] reads how the wave ends. Pass it the ID of the wave. A scan has nothing to read.
+tenant_update_analyst_agent_config  It replaces the whole configuration: a field that you leave out returns to its default.
+findings_update_custom_rule  It replaces the whole rule: an optional field that you leave out returns to its default.
+tenant_update_scan_config  It replaces the whole configuration: a field that you leave out returns to its default.
+
+# Words that Go writes in another way than with one capital letter.
+[words]
+ok              OK
+aibom           AIBOM
+gcp             GCP
+ai              AI
+api             API
+apikeys         APIKeys
+arn             ARN
+aws             AWS
+cidr            CIDR
+cisa            CISA
+cpu             CPU
+cve             CVE
+cves            CVEs
+cvss            CVSS
+dns             DNS
+eks             EKS
+gke             GKE
+aks             AKS
+epss            EPSS
+gb              GB
+html            HTML
+http            HTTP
+id              ID
+ids             IDs
+ip              IP
+kev             KEV
+mcp             MCP
+mfa             MFA
+oauth           OAuth
+oci             OCI
+os              OS
+pr              PR
+sbom            SBOM
+sso             SSO
+uri             URI
+url             URL
+vcpus           VCPUs
+iam             IAM
+poc             PoC
+neo4j           Neo4j
+github          GitHub
+gitlab          GitLab
+googleworkspace GoogleWorkspace
+snipeit         SnipeIT
+jira            Jira

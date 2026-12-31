@@ -14,15 +14,16 @@ from pydantic import BaseModel
 
 import subimage
 from conftest import Answer, FakeSubimage
-from generate import read_names, snake_case
-from spec import drop_deprecated, operations, ref_name, split_inventory
+from names import read_names, snake_case
+from spec import drop_deprecated, operations, ref_name
 
 SPEC = json.loads(
     (Path(__file__).parents[1] / "spec" / "openapi.json").read_text(encoding="utf-8")
 )
 drop_deprecated(SPEC)
-split_inventory(SPEC)
 NAMES = read_names()
+# A page doesn't repeat what the caller asked for.
+LEFT_OUT = {"limit", "offset"}
 CURRENT = [
     pytest.param(method, path, operation, id=operation["operationId"])
     for method, path, operation in operations(SPEC)
@@ -99,27 +100,34 @@ def test_operation(
         each for code, each in operation["responses"].items() if code[0] == "2"
     ]
     [(media_type, content)] = response["content"].items()
+    named = NAMES.methods[operation["operationId"]]
     sent = example(content["schema"])
+    if named.item:
+        sent["items"] = [example({"$ref": f"#/components/schemas/{named.item}"})]
     api.answers = [Answer(200, sent, content_type=media_type)]
-    operation_id = operation["operationId"]
-    assert operation_id in NAMES, f"Add {operation_id} to tools/names.txt."
-    service, name = NAMES[operation_id]
-    if name == "list" or name.startswith("list_"):
-        name += "_page"
-    function = getattr(getattr(client, snake_case(service)), name)
+    name = snake_case(named.name) + ("_page" if named.is_list else "")
+    function = getattr(getattr(client, snake_case(named.service)), name)
     arguments: dict[str, Any] = {
         name: "value"
         for name, parameter in inspect.signature(function).parameters.items()
         if parameter.default is inspect.Parameter.empty
     }
-    if "body" in arguments:
-        arguments["body"] = subimage.models.ScopeUpdateRequest(name="Any body")
+    if "params" in arguments:
+        arguments["params"] = subimage.models.ScopeUpdateParams(name="Any body")
 
     read = function(**arguments)
 
     [request] = api.requests
     assert request.method == method
     assert request.path == re.sub(r"\{\w+\}", "value", path)
+    if read is None:
+        assert sent.keys() <= {"success", "message", "error", "added_later"}
+        return
+    if named.is_list:
+        sent = {name: value for name, value in sent.items() if name not in LEFT_OUT}
+        if "metadata" in sent and "metadata" not in type(read).model_fields:
+            # The counts of an issue page are fields of the page itself.
+            sent.update(sent.pop("metadata"))
     if isinstance(read, BaseModel):
         read = read.model_dump(mode="json", by_alias=True)
     assert missing(sent, read) == []

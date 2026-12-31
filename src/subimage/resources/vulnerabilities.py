@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class Vulnerabilities:
@@ -18,18 +17,8 @@ class Vulnerabilities:
         limit: int | None = None,
         offset: int | None = None,
         severity: str | None = None,
-        sort_by: Literal[
-            "cve_id",
-            "title",
-            "severity",
-            "cvss_score",
-            "published_date",
-            "cisa_known_exploit",
-            "epss_score",
-            "exploit_maturity",
-        ]
-        | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.VulnerabilitySortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         image_name: str | None = None,
         account: str | None = None,
         package_name: str | None = None,
@@ -41,7 +30,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.CVEListItem]:
+    ) -> Iterator[models.VulnerabilitySummary]:
         """List current graph-backed CVEs. Required role: viewer
 
         Operation: `GET /api/vulnerabilities`
@@ -94,18 +83,8 @@ class Vulnerabilities:
         limit: int | None = None,
         offset: int | None = None,
         severity: str | None = None,
-        sort_by: Literal[
-            "cve_id",
-            "title",
-            "severity",
-            "cvss_score",
-            "published_date",
-            "cisa_known_exploit",
-            "epss_score",
-            "exploit_maturity",
-        ]
-        | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.VulnerabilitySortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         image_name: str | None = None,
         account: str | None = None,
         package_name: str | None = None,
@@ -117,7 +96,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CVEListItemPage:
+    ) -> models.Page[models.VulnerabilitySummary]:
         """Read one page of `list()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities`
@@ -145,7 +124,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities",
-            models.CVEListItemPage,
+            models.Page[models.VulnerabilitySummary],
             query={
                 "limit": limit,
                 "offset": offset,
@@ -172,7 +151,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.VulnerabilitiesSummaryResponse:
+    ) -> models.VulnerabilityTotals:
         """Get graph-backed current vulnerability counts. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/summary`
@@ -187,7 +166,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/summary",
-            models.VulnerabilitiesSummaryResponse,
+            models.VulnerabilityTotals,
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -200,11 +179,11 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CVEDetailResponse:
+    ) -> models.Vulnerability:
         """Get graph-backed CVE detail.
 
         Bounded fields only: packages and exact affected-service / running-on
-        totals. Page image groups via ``/{cve_id}/image-groups``. Under an active
+        totals. Page image groups via `/{cve_id}/image-groups`. Under an active
         scope the affected services are limited to it, and a CVE the scope does not
         touch reads as absent. Required role: viewer
 
@@ -221,7 +200,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}",
-            models.CVEDetailResponse,
+            models.Vulnerability,
             path_params={"cve_id": cve_id},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -236,7 +215,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RiskAcceptanceResponse:
+    ) -> models.RiskAcceptance:
         """Get the accepted risk of a CVE on one service image. Returns 404 when the
         risk isn't accepted. Required role: viewer
 
@@ -254,7 +233,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}/acceptance",
-            models.RiskAcceptanceResponse,
+            models.RiskAcceptance,
             path_params={"cve_id": cve_id},
             query={"service_image": service_image},
             headers={"X-Scope-Id": scope_id},
@@ -265,12 +244,12 @@ class Vulnerabilities:
     def accept(
         self,
         cve_id: str,
-        body: models.RiskAcceptanceRequest,
+        params: models.RiskAcceptanceParams,
         *,
         service_image: str,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RiskAcceptanceResponse:
+    ) -> models.RiskAcceptance:
         """Accept the risk of a CVE on one service image. A second call replaces the
         reason and the end date. Required role: operator
 
@@ -278,7 +257,7 @@ class Vulnerabilities:
 
         Args:
             cve_id: CVE identifier.
-            body: What to send.
+            params: What to send.
             service_image: Service image name (repo path without registry and tag).
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
@@ -286,10 +265,10 @@ class Vulnerabilities:
         return self._transport.call(
             "PUT",
             "/api/vulnerabilities/{cve_id}/acceptance",
-            models.RiskAcceptanceResponse,
+            models.RiskAcceptance,
             path_params={"cve_id": cve_id},
             query={"service_image": service_image},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -301,7 +280,7 @@ class Vulnerabilities:
         service_image: str,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """End acceptance for one Vulnerability Signal. Required role: operator
 
         Operation: `DELETE /api/vulnerabilities/{cve_id}/acceptance`
@@ -312,10 +291,10 @@ class Vulnerabilities:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/vulnerabilities/{cve_id}/acceptance",
-            models.MessageResponse,
+            Message,
             path_params={"cve_id": cve_id},
             query={"service_image": service_image},
             timeout=timeout,
@@ -367,7 +346,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ActionItemSummaryPage:
+    ) -> models.Page[models.ActionItemSummary]:
         """Read one page of `list_action_items()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/{cve_id}/action-items`
@@ -385,7 +364,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}/action-items",
-            models.ActionItemSummaryPage,
+            models.Page[models.ActionItemSummary],
             path_params={"cve_id": cve_id},
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -408,7 +387,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ContainerInfo]:
+    ) -> Iterator[models.AffectedContainer]:
         """List CVE-affected containers. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/{cve_id}/containers`
@@ -462,7 +441,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ContainerInfoPage:
+    ) -> models.Page[models.AffectedContainer]:
         """Read one page of `list_containers()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/{cve_id}/containers`
@@ -486,7 +465,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}/containers",
-            models.ContainerInfoPage,
+            models.Page[models.AffectedContainer],
             path_params={"cve_id": cve_id},
             query={
                 "service_image": service_image,
@@ -551,7 +530,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.VulnerabilityImagePage:
+    ) -> models.Page[models.VulnerabilityImage]:
         """Read one page of `list_images()`, with what else the API says about it.
 
         Under an active scope the rows are limited to it, so this page and the
@@ -572,7 +551,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}/image-groups",
-            models.VulnerabilityImagePage,
+            models.Page[models.VulnerabilityImage],
             path_params={"cve_id": cve_id},
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -586,12 +565,12 @@ class Vulnerabilities:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.IssueSummaryResponse]:
+    ) -> Iterator[models.IssueSummary]:
         """List the open and snoozed issues that carry a CVE as evidence.
 
         One CVE on several service images is one issue per image. Counts cover that
@@ -633,12 +612,12 @@ class Vulnerabilities:
         *,
         limit: int | None = None,
         offset: int | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueListResponse:
+    ) -> models.IssuePage:
         """Read one page of `list_issues()`, with what else the API says about it.
 
         One CVE on several service images is one issue per image. Counts cover that
@@ -663,7 +642,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}/issues",
-            models.IssueListResponse,
+            models.IssuePage,
             path_params={"cve_id": cve_id},
             query={
                 "limit": limit,
@@ -721,7 +700,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.AffectedPackagePage:
+    ) -> models.Page[models.AffectedPackage]:
         """Read one page of `list_packages()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/{cve_id}/packages`
@@ -739,7 +718,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}/packages",
-            models.AffectedPackagePage,
+            models.Page[models.AffectedPackage],
             path_params={"cve_id": cve_id},
             query={"limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -762,7 +741,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.RunningWorkloadRow]:
+    ) -> Iterator[models.AffectedWorkload]:
         """List CVE-affected workloads. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/{cve_id}/running-workloads`
@@ -816,7 +795,7 @@ class Vulnerabilities:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RunningWorkloadRowPage:
+    ) -> models.Page[models.AffectedWorkload]:
         """Read one page of `list_workloads()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/{cve_id}/running-workloads`
@@ -840,7 +819,7 @@ class Vulnerabilities:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/{cve_id}/running-workloads",
-            models.RunningWorkloadRowPage,
+            models.Page[models.AffectedWorkload],
             path_params={"cve_id": cve_id},
             query={
                 "service_image": service_image,

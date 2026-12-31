@@ -15,7 +15,8 @@ from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import getproxies, proxy_bypass
 
 import urllib3
-from pydantic import BaseModel, TypeAdapter, ValidationError
+from pydantic import TypeAdapter, ValidationError
+from pydantic_core import to_json
 
 from subimage._auth import TemporarySignInError, Tokens
 from subimage._deprecation import warn_if_deprecated
@@ -30,8 +31,16 @@ from subimage._errors import (
     SignInError,
     SubimageError,
 )
+from subimage._model import Model, sendable
 
 T = TypeVar("T")
+
+
+class Message(Model):
+    """An answer that says nothing but that the call worked."""
+
+    message: str
+
 
 _FIRST_WAIT = 1.0
 _LONGEST_WAIT = 30.0
@@ -61,14 +70,20 @@ class _Request(NamedTuple):
     max_retries: int
     text_errors: Sequence[int]
     """Statuses that the operation answers in plain text."""
+    reads: bool
+    """Whether this is a POST that changes nothing."""
 
     @property
     def changes_data(self) -> bool:
-        return self.method not in ("GET", "HEAD")
+        return self.method not in ("GET", "HEAD") and not self.reads
 
     @property
     def repeatable(self) -> bool:
-        return self.method in _REPEATABLE_METHODS or "Idempotency-Key" in self.headers
+        return (
+            self.reads
+            or self.method in _REPEATABLE_METHODS
+            or "Idempotency-Key" in self.headers
+        )
 
 
 class _Failure(Exception):
@@ -115,7 +130,8 @@ class Transport:
         path_params: Mapping[str, str] | None = None,
         query: Mapping[str, Any] | None = None,
         headers: Mapping[str, str | None] | None = None,
-        body: BaseModel | None = None,
+        body: Model | None = None,
+        reads: bool = False,
         shown_once: str | None = None,
         text_errors: Sequence[int] = (),
         timeout: float | None = None,
@@ -133,25 +149,27 @@ class Transport:
         payload = None
         if body is not None:
             sent["Content-Type"] = "application/json"
-            # A field that the caller left out keeps its value in a PATCH, and one that
-            # the caller set to None is reset.
-            payload = body.model_dump_json(by_alias=True, exclude_unset=True)
+            payload = to_json(sendable(body)).decode()
 
         if max_retries is None:
             max_retries = self._max_retries
-        response = self._send(
-            _Request(
-                method,
-                path,
-                url,
-                sent,
-                payload,
-                self._timeout if timeout is None else timeout,
-                _checked(max_retries),
-                text_errors,
-            )
+        request = _Request(
+            method,
+            path,
+            url,
+            sent,
+            payload,
+            self._timeout if timeout is None else timeout,
+            _checked(max_retries),
+            text_errors,
+            reads,
         )
-        answer = _read(response, returns)
+        response = self._send(request)
+        try:
+            answer = _read(response, returns)
+        except SubimageError as error:
+            error.may_have_applied &= request.changes_data
+            raise
         if shown_once and getattr(answer, shown_once) is None:
             raise SecretLostError(answer)
         return answer
@@ -277,12 +295,21 @@ def _read(response: urllib3.BaseHTTPResponse, returns: type[T]) -> T:
     try:
         return TypeAdapter(returns).validate_json(response.data)
     except ValidationError as error:
-        failure = APIError(
-            "The SDK can't read the response. Upgrade the Subimage SDK",
-            status_code=response.status,
+        problems = error.errors(
+            include_url=False, include_context=False, include_input=False
         )
-        failure.may_have_applied = True
-        raise failure from error
+    # This isn't raised from the validation error, which keeps the whole response: a
+    # tool that reports errors would show the secrets in it.
+    places = ", ".join(
+        f"{'.'.join(map(str, problem['loc'])) or 'the response'}: {problem['type']}"
+        for problem in problems[:3]
+    )
+    failure = APIError(
+        f"The SDK can't read the response ({places}). Upgrade the Subimage SDK",
+        status_code=response.status,
+    )
+    failure.may_have_applied = True
+    raise failure
 
 
 def _media_type(response: urllib3.BaseHTTPResponse) -> str:

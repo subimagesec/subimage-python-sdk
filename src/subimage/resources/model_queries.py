@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class ModelQueries:
@@ -18,7 +18,7 @@ class ModelQueries:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ModelQueryItem]:
+    ) -> Iterator[models.ModelQuery]:
         """List every stored model query (built-in + bot-learned) for the tenant.
 
         Required role: member
@@ -45,7 +45,7 @@ class ModelQueries:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ModelQueryItemPage:
+    ) -> models.Page[models.ModelQuery]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: member
@@ -61,7 +61,7 @@ class ModelQueries:
         return self._transport.call(
             "GET",
             "/api/query/model-queries",
-            models.ModelQueryItemPage,
+            models.Page[models.ModelQuery],
             query={"limit": limit, "offset": offset},
             timeout=timeout,
             max_retries=max_retries,
@@ -73,7 +73,7 @@ class ModelQueries:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ModelQueryItem:
+    ) -> models.ModelQuery:
         """Get one stored model query.
 
         Required role: member
@@ -88,7 +88,7 @@ class ModelQueries:
         return self._transport.call(
             "GET",
             "/api/query/model-queries/{query_id}",
-            models.ModelQueryItem,
+            models.ModelQuery,
             path_params={"query_id": query_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -100,7 +100,7 @@ class ModelQueries:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete a learned model query by ID. Built-in queries cannot be deleted.
 
         Required role: admin
@@ -112,10 +112,10 @@ class ModelQueries:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/query/model-queries/{query_id}",
-            models.MessageResponse,
+            Message,
             path_params={"query_id": query_id},
             timeout=timeout,
             max_retries=max_retries,

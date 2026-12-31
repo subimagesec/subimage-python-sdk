@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class OutpostIdentities:
@@ -30,7 +30,7 @@ class OutpostIdentities:
 
     def list_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.OutpostIdentitiesResponse:
+    ) -> models.Page[models.OutpostIdentity]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -41,17 +41,19 @@ class OutpostIdentities:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/outposts/identities",
-            models.OutpostIdentitiesResponse,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/outposts/identities",
+                models.Page[models.OutpostIdentity],
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def create(
         self,
-        body: models.OutpostIdentityCreateRequest,
+        params: models.OutpostIdentityCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
@@ -66,7 +68,7 @@ class OutpostIdentities:
         Operation: `POST /api/outposts/identities`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -77,7 +79,7 @@ class OutpostIdentities:
             "/api/outposts/identities",
             models.OutpostIdentity,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -115,7 +117,7 @@ class OutpostIdentities:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete a workload identity. Outposts that already joined stay connected
         until they restart.
 
@@ -128,10 +130,10 @@ class OutpostIdentities:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/outposts/identities/{identity_id}",
-            models.MessageResponse,
+            Message,
             path_params={"identity_id": identity_id},
             timeout=timeout,
             max_retries=max_retries,

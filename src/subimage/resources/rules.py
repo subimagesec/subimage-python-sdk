@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
 from subimage._transport import Transport
@@ -15,13 +14,13 @@ class Rules:
     def list(
         self,
         *,
-        exec_status: Literal["NEVER", "OK", "ERROR"] | str | None = None,
+        exec_status: models.RuleExecStatus | None = None,
         limit: int | None = None,
         offset: int | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.SubImageRuleSummaryResponse]:
+    ) -> Iterator[models.RuleSummary]:
         """List graph-backed Rules without loading Rule details.
 
         Counts are computed inside the active scope when one is selected. Each rule
@@ -58,13 +57,13 @@ class Rules:
     def list_page(
         self,
         *,
-        exec_status: Literal["NEVER", "OK", "ERROR"] | str | None = None,
+        exec_status: models.RuleExecStatus | None = None,
         limit: int | None = None,
         offset: int | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.SubImageRulesSummaryResponse:
+    ) -> models.RulePage:
         """Read one page of `list()`, with what else the API says about it.
 
         Counts are computed inside the active scope when one is selected. Each rule
@@ -89,7 +88,7 @@ class Rules:
         return self._transport.call(
             "GET",
             "/api/findings",
-            models.SubImageRulesSummaryResponse,
+            models.RulePage,
             query={"exec_status": exec_status, "limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -103,7 +102,7 @@ class Rules:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.SubImageRuleDetailResponse:
+    ) -> models.Rule:
         """Retrieve graph-backed Rule metadata and visualization queries.
 
         Required role: viewer
@@ -121,7 +120,7 @@ class Rules:
         return self._transport.call(
             "GET",
             "/api/findings/details/{rule_id}",
-            models.SubImageRuleDetailResponse,
+            models.Rule,
             path_params={"rule_id": rule_id},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -131,11 +130,11 @@ class Rules:
     def set_status(
         self,
         rule_id: str,
-        body: models.UpdateRuleStatusRequest,
+        params: models.RuleSetStatusParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.UpdateRuleStatusResponse:
+    ) -> models.RuleStatus:
         """Enable or disable a graph-backed Rule.
 
         Required role: operator
@@ -144,16 +143,16 @@ class Rules:
 
         Args:
             rule_id: Identifier of the finding Rule.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/findings/rules/{rule_id}/status",
-            models.UpdateRuleStatusResponse,
+            models.RuleStatus,
             path_params={"rule_id": rule_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )

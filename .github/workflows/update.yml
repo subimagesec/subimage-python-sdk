@@ -1,8 +1,9 @@
 name: Update
 
 # Generates the SDK from the current API every day, and keeps one pull request open for
-# the result. Fails when main calls an operation that the API deprecated or removed, and
-# when an update is waiting that the job can't open a pull request for.
+# the result. Fails when main calls an operation that the API deprecated or removed, when
+# the API has something new that needs a name, and when an update is waiting that the job
+# can't open a pull request for.
 
 on:
   schedule:

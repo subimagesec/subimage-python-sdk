@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class Outposts:
@@ -18,7 +18,7 @@ class Outposts:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.OutpostResponse]:
+    ) -> Iterator[models.Outpost]:
         """List the outposts this tenant's configurations can reach their hosts through.
 
         Required role: viewer
@@ -45,7 +45,7 @@ class Outposts:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ConfigurationOutpostsResponse:
+    ) -> models.Page[models.Outpost]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -61,7 +61,7 @@ class Outposts:
         return self._transport.call(
             "GET",
             "/api/configurations/outposts",
-            models.ConfigurationOutpostsResponse,
+            models.Page[models.Outpost],
             query={"limit": limit, "offset": offset},
             timeout=timeout,
             max_retries=max_retries,
@@ -69,12 +69,12 @@ class Outposts:
 
     def create(
         self,
-        body: models.OutpostCreateRequest,
+        params: models.OutpostCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OutpostResponse:
+    ) -> models.Outpost:
         """Add an outpost by the tailnet machine name it registered with. Refused with
         409 `outpost_exists` when an outpost already has that name.
 
@@ -83,7 +83,7 @@ class Outposts:
         Operation: `POST /api/configurations/outposts`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -92,9 +92,9 @@ class Outposts:
         return self._transport.call(
             "POST",
             "/api/configurations/outposts",
-            models.OutpostResponse,
+            models.Outpost,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -106,7 +106,7 @@ class Outposts:
         credential_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OutpostSetupResponse:
+    ) -> models.OutpostSetup:
         """The values an outpost for this deployment is started with: its TENANT_ID and
         ENVIRONMENT, and the credential's host as its PROXY_TARGET. Only the host's
         origin is returned, never the credential.
@@ -126,7 +126,7 @@ class Outposts:
         return self._transport.call(
             "GET",
             "/api/configurations/outposts/setup",
-            models.OutpostSetupResponse,
+            models.OutpostSetup,
             query={"type_id": type_id, "credential_id": credential_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -134,11 +134,11 @@ class Outposts:
 
     def test(
         self,
-        body: models.OutpostTestRequest,
+        params: models.OutpostTestParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OutpostTestResponse:
+    ) -> models.OutpostTest:
         """Test the outpost with this hostname, or a -1 to -5 variant of it: report
         whether its PROXY_TARGET answered and, for a Kubernetes API, which discovered
         EKS, GKE, or AKS cluster it runs in. Subimage sends no credential.
@@ -148,15 +148,16 @@ class Outposts:
         Operation: `POST /api/configurations/outposts/test`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/configurations/outposts/test",
-            models.OutpostTestResponse,
-            body=body,
+            models.OutpostTest,
+            body=params,
+            reads=True,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -167,7 +168,7 @@ class Outposts:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OutpostResponse:
+    ) -> models.Outpost:
         """Get one outpost.
 
         Required role: viewer
@@ -182,7 +183,7 @@ class Outposts:
         return self._transport.call(
             "GET",
             "/api/configurations/outposts/{outpost_id}",
-            models.OutpostResponse,
+            models.Outpost,
             path_params={"outpost_id": outpost_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -191,11 +192,11 @@ class Outposts:
     def update(
         self,
         outpost_id: str,
-        body: models.OutpostRequest,
+        params: models.OutpostUpdateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OutpostResponse:
+    ) -> models.Outpost:
         """Change the tailnet machine name of an outpost. Configurations using it reach
         the new name on their next run. Refused with 409 `outpost_exists` when
         another outpost has that name, and with 409 `outpost_has_identity` when the
@@ -207,16 +208,16 @@ class Outposts:
 
         Args:
             outpost_id: Opaque outpost id.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PUT",
             "/api/configurations/outposts/{outpost_id}",
-            models.OutpostResponse,
+            models.Outpost,
             path_params={"outpost_id": outpost_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -228,7 +229,7 @@ class Outposts:
         keep_identity: bool | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete an outpost and the workload identity it joins with, if it has one.
         Set keep_identity to true to keep the identity. Refused with 409
         `outpost_in_use` while a configuration uses the outpost; the dependents route
@@ -248,10 +249,10 @@ class Outposts:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/configurations/outposts/{outpost_id}",
-            models.MessageResponse,
+            Message,
             path_params={"outpost_id": outpost_id},
             query={"keep_identity": keep_identity},
             timeout=timeout,
@@ -264,7 +265,7 @@ class Outposts:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.OutpostDependentResponse]:
+    ) -> Iterator[models.OutpostDependent]:
         """List the configurations that reach their hosts through an outpost. Deleting
         it is refused while any remain.
 
@@ -289,7 +290,7 @@ class Outposts:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.OutpostDependentsResponse:
+    ) -> models.Page[models.OutpostDependent]:
         """Read one page of `list_dependents()`, with what else the API says about it.
 
         Required role: viewer
@@ -301,11 +302,13 @@ class Outposts:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/configurations/outposts/{outpost_id}/dependents",
-            models.OutpostDependentsResponse,
-            path_params={"outpost_id": outpost_id},
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/configurations/outposts/{outpost_id}/dependents",
+                models.Page[models.OutpostDependent],
+                path_params={"outpost_id": outpost_id},
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )

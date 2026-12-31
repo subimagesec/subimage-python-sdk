@@ -37,7 +37,7 @@ jobs:
         run: >-
           uv run --isolated --python ${{ matrix.python }}
           --resolution ${{ matrix.resolution }}
-          ${{ matrix.resolution == 'highest' && '--locked' || '--no-group generate' }}
+          ${{ matrix.resolution == 'highest' && '--locked' || '' }}
           pytest
 
   check:

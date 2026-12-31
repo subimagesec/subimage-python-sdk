@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Literal
 
 from subimage import _lists, models
 from subimage._transport import Transport
@@ -24,14 +23,13 @@ class Packages:
         namespace: str | None = None,
         account: str | None = None,
         exposed_internet: bool | None = None,
-        fixability: Literal["all", "fixable", "not_fixable"] | None = None,
-        sort_by: Literal["package_name", "cve_count", "severity_breakdown"]
-        | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        fixability: models.PackageFixability | None = None,
+        sort_by: models.PackageSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.PackageListItem]:
+    ) -> Iterator[models.PackageSummary]:
         """List graph-backed vulnerable packages. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/packages`
@@ -88,14 +86,13 @@ class Packages:
         namespace: str | None = None,
         account: str | None = None,
         exposed_internet: bool | None = None,
-        fixability: Literal["all", "fixable", "not_fixable"] | None = None,
-        sort_by: Literal["package_name", "cve_count", "severity_breakdown"]
-        | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        fixability: models.PackageFixability | None = None,
+        sort_by: models.PackageSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.PackageListItemPage:
+    ) -> models.Page[models.PackageSummary]:
         """Read one page of `list()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/packages`
@@ -122,7 +119,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages",
-            models.PackageListItemPage,
+            models.Page[models.PackageSummary],
             query={
                 "limit": limit,
                 "offset": offset,
@@ -148,7 +145,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.PackageSummaryResponse:
+    ) -> models.PackageTotals:
         """Get graph-backed vulnerable package counts. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/packages/summary`
@@ -163,7 +160,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/summary",
-            models.PackageSummaryResponse,
+            models.PackageTotals,
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -177,7 +174,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.PackageDetailResponse:
+    ) -> models.Package:
         """Get graph-backed package detail.
 
         A package the active scope does not touch reads as absent.
@@ -197,7 +194,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/{package_name}",
-            models.PackageDetailResponse,
+            models.Package,
             path_params={"package_name": package_name},
             query={"package_type": package_type},
             headers={"X-Scope-Id": scope_id},
@@ -254,7 +251,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ActionItemSummaryPage:
+    ) -> models.Page[models.ActionItemSummary]:
         """Read one page of `list_action_items()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/action-items`
@@ -273,7 +270,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/{package_name}/action-items",
-            models.ActionItemSummaryPage,
+            models.Page[models.ActionItemSummary],
             path_params={"package_name": package_name},
             query={"package_type": package_type, "limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -296,7 +293,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ContainerInfo]:
+    ) -> Iterator[models.AffectedContainer]:
         """List package-affected containers. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/containers`
@@ -350,7 +347,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ContainerInfoPage:
+    ) -> models.Page[models.AffectedContainer]:
         """Read one page of `list_containers()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/containers`
@@ -374,7 +371,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/{package_name}/containers",
-            models.ContainerInfoPage,
+            models.Page[models.AffectedContainer],
             path_params={"package_name": package_name},
             query={
                 "package_type": package_type,
@@ -401,7 +398,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.CVEVulnerability]:
+    ) -> Iterator[models.PackageVulnerability]:
         """List CVEs affecting a package. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/cves`
@@ -440,7 +437,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.CVEVulnerabilityPage:
+    ) -> models.Page[models.PackageVulnerability]:
         """Read one page of `list_vulnerabilities()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/cves`
@@ -459,7 +456,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/{package_name}/cves",
-            models.CVEVulnerabilityPage,
+            models.Page[models.PackageVulnerability],
             path_params={"package_name": package_name},
             query={"package_type": package_type, "limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -516,7 +513,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.VulnerabilityImagePage:
+    ) -> models.Page[models.VulnerabilityImage]:
         """Read one page of `list_images()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/image-groups`
@@ -535,7 +532,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/{package_name}/image-groups",
-            models.VulnerabilityImagePage,
+            models.Page[models.VulnerabilityImage],
             path_params={"package_name": package_name},
             query={"package_type": package_type, "limit": limit, "offset": offset},
             headers={"X-Scope-Id": scope_id},
@@ -550,12 +547,12 @@ class Packages:
         package_type: str | None = None,
         limit: int | None = None,
         offset: int | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.IssueSummaryResponse]:
+    ) -> Iterator[models.IssueSummary]:
         """List the open and snoozed issues that carry a CVE live on a package.
 
         An issue that covers several of those CVEs appears once. Counts cover that
@@ -600,12 +597,12 @@ class Packages:
         package_type: str | None = None,
         limit: int | None = None,
         offset: int | None = None,
-        sort_by: Literal["priority_score", "created_at", "updated_at"] | None = None,
-        sort_order: Literal["asc", "desc"] | None = None,
+        sort_by: models.IssueSortBy | None = None,
+        sort_order: models.SortOrder | None = None,
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.IssueListResponse:
+    ) -> models.IssuePage:
         """Read one page of `list_issues()`, with what else the API says about it.
 
         An issue that covers several of those CVEs appears once. Counts cover that
@@ -631,7 +628,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/{package_name}/issues",
-            models.IssueListResponse,
+            models.IssuePage,
             path_params={"package_name": package_name},
             query={
                 "package_type": package_type,
@@ -660,7 +657,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.RunningWorkloadRow]:
+    ) -> Iterator[models.AffectedWorkload]:
         """List package-affected workloads. Required role: viewer
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/running-workloads`
@@ -714,7 +711,7 @@ class Packages:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.RunningWorkloadRowPage:
+    ) -> models.Page[models.AffectedWorkload]:
         """Read one page of `list_workloads()`, with what else the API says about it.
 
         Operation: `GET /api/vulnerabilities/packages/{package_name}/running-workloads`
@@ -738,7 +735,7 @@ class Packages:
         return self._transport.call(
             "GET",
             "/api/vulnerabilities/packages/{package_name}/running-workloads",
-            models.RunningWorkloadRowPage,
+            models.Page[models.AffectedWorkload],
             path_params={"package_name": package_name},
             query={
                 "package_type": package_type,

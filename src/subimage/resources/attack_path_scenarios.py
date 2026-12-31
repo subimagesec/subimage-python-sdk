@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class AttackPathScenarios:
@@ -13,7 +13,7 @@ class AttackPathScenarios:
 
     def list(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> Iterator[models.ScenarioSummaryResponse]:
+    ) -> Iterator[models.AttackPathScenario]:
         """List persistent attack-path scenarios. Required role: viewer
 
         Operation: `GET /api/attack-paths/scenarios`
@@ -28,7 +28,7 @@ class AttackPathScenarios:
 
     def list_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.ScenariosResponse:
+    ) -> models.Page[models.AttackPathScenario]:
         """Read one page of `list()`, with what else the API says about it.
 
         Operation: `GET /api/attack-paths/scenarios`
@@ -37,22 +37,24 @@ class AttackPathScenarios:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/attack-paths/scenarios",
-            models.ScenariosResponse,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/attack-paths/scenarios",
+                models.Page[models.AttackPathScenario],
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def create(
         self,
-        body: models.ScenarioRequest,
+        params: models.AttackPathScenarioParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScenarioSummaryResponse:
+    ) -> models.AttackPathScenario:
         """Create an attack-path scenario.
 
         Subimage computes the attack paths that the scenario opens each time it
@@ -63,7 +65,7 @@ class AttackPathScenarios:
         Operation: `POST /api/attack-paths/scenarios`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -72,9 +74,9 @@ class AttackPathScenarios:
         return self._transport.call(
             "POST",
             "/api/attack-paths/scenarios",
-            models.ScenarioSummaryResponse,
+            models.AttackPathScenario,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -85,7 +87,7 @@ class AttackPathScenarios:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScenarioCapabilitiesResponse:
+    ) -> models.AttackPathScenarioCapabilities:
         """Get capabilities supported by a graph node label. Required role: viewer
 
         Operation: `GET /api/attack-paths/scenarios/capabilities/{node_label}`
@@ -98,7 +100,7 @@ class AttackPathScenarios:
         return self._transport.call(
             "GET",
             "/api/attack-paths/scenarios/capabilities/{node_label}",
-            models.ScenarioCapabilitiesResponse,
+            models.AttackPathScenarioCapabilities,
             path_params={"node_label": node_label},
             timeout=timeout,
             max_retries=max_retries,
@@ -121,7 +123,7 @@ class AttackPathScenarios:
 
     def list_node_labels_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.ScenarioLabelsResponse:
+    ) -> models.Page[str]:
         """Read one page of `list_node_labels()`, with what else the API says about it.
 
         Operation: `GET /api/attack-paths/scenarios/node-labels`
@@ -130,21 +132,23 @@ class AttackPathScenarios:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/attack-paths/scenarios/node-labels",
-            models.ScenarioLabelsResponse,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/attack-paths/scenarios/node-labels",
+                models.Page[str],
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def preview(
         self,
-        body: models.ScenarioRequest,
+        params: models.AttackPathScenarioParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScenarioPreviewResponse:
+    ) -> models.AttackPathScenarioPreview:
         """Compute the attack path that a scenario opens, without creating the scenario.
 
         Required role: member
@@ -152,15 +156,16 @@ class AttackPathScenarios:
         Operation: `POST /api/attack-paths/scenarios/preview`
 
         Args:
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "POST",
             "/api/attack-paths/scenarios/preview",
-            models.ScenarioPreviewResponse,
-            body=body,
+            models.AttackPathScenarioPreview,
+            body=params,
+            reads=True,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -171,7 +176,7 @@ class AttackPathScenarios:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScenarioSummaryResponse:
+    ) -> models.AttackPathScenario:
         """Get one persistent attack-path scenario. Required role: viewer
 
         Operation: `GET /api/attack-paths/scenarios/{scenario_id}`
@@ -184,7 +189,7 @@ class AttackPathScenarios:
         return self._transport.call(
             "GET",
             "/api/attack-paths/scenarios/{scenario_id}",
-            models.ScenarioSummaryResponse,
+            models.AttackPathScenario,
             path_params={"scenario_id": scenario_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -196,7 +201,7 @@ class AttackPathScenarios:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete a persistent attack-path scenario. Required role: member
 
         Operation: `DELETE /api/attack-paths/scenarios/{scenario_id}`
@@ -206,10 +211,10 @@ class AttackPathScenarios:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/attack-paths/scenarios/{scenario_id}",
-            models.MessageResponse,
+            Message,
             path_params={"scenario_id": scenario_id},
             timeout=timeout,
             max_retries=max_retries,

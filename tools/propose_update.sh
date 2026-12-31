@@ -54,5 +54,5 @@ gh pr create --head "$BRANCH" --base main --title "$title" --body "## Summary
 
 ## Test plan
 
-- [ ] CI passes. If it says that an operation has no name, add the name to \`tools/names.txt\`.
+- [ ] CI passes.
 - [ ] The diff of \`src/subimage/resources\` renames or removes no method, or the release notes say what to call instead."

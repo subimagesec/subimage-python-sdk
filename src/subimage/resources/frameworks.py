@@ -18,7 +18,7 @@ class Frameworks:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.FrameworkResponse]:
+    ) -> Iterator[models.Framework]:
         """List current graph-backed Frameworks with configured metadata.
 
         Required role: viewer
@@ -45,7 +45,7 @@ class Frameworks:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FrameworkResponsePage:
+    ) -> models.Page[models.Framework]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -61,7 +61,7 @@ class Frameworks:
         return self._transport.call(
             "GET",
             "/api/findings/frameworks",
-            models.FrameworkResponsePage,
+            models.Page[models.Framework],
             query={"limit": limit, "offset": offset},
             timeout=timeout,
             max_retries=max_retries,
@@ -74,7 +74,7 @@ class Frameworks:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FrameworkHistoriesResponse:
+    ) -> models.FrameworkHistories:
         """List configured compliance histories for current Frameworks.
 
         Required role: viewer
@@ -92,7 +92,7 @@ class Frameworks:
         return self._transport.call(
             "GET",
             "/api/findings/frameworks/history",
-            models.FrameworkHistoriesResponse,
+            models.FrameworkHistories,
             query={"framework_ids": framework_ids},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -105,7 +105,7 @@ class Frameworks:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FrameworkResponse:
+    ) -> models.Framework:
         """Read one current Framework.
 
         Required role: viewer
@@ -120,7 +120,7 @@ class Frameworks:
         return self._transport.call(
             "GET",
             "/api/findings/frameworks/{framework_id}",
-            models.FrameworkResponse,
+            models.Framework,
             path_params={"framework_id": framework_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -133,7 +133,7 @@ class Frameworks:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FrameworkHistoryResponse:
+    ) -> models.FrameworkHistory:
         """Read one current Framework and its configured compliance history.
 
         Required role: viewer
@@ -151,7 +151,7 @@ class Frameworks:
         return self._transport.call(
             "GET",
             "/api/findings/frameworks/{framework_id}/history",
-            models.FrameworkHistoryResponse,
+            models.FrameworkHistory,
             path_params={"framework_id": framework_id},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -166,7 +166,7 @@ class Frameworks:
         scope_id: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FrameworkHistoryDetailResponse:
+    ) -> models.FrameworkSnapshot:
         """Read one dated compliance snapshot with per-Rule detail.
 
         Required role: viewer
@@ -185,7 +185,7 @@ class Frameworks:
         return self._transport.call(
             "GET",
             "/api/findings/frameworks/{framework_id}/history/{date}",
-            models.FrameworkHistoryDetailResponse,
+            models.FrameworkSnapshot,
             path_params={"framework_id": framework_id, "date": date},
             headers={"X-Scope-Id": scope_id},
             timeout=timeout,
@@ -195,11 +195,11 @@ class Frameworks:
     def set_status(
         self,
         framework_id: str,
-        body: models.UpdateFrameworkStatusRequest,
+        params: models.FrameworkSetStatusParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.FrameworkResponse:
+    ) -> models.Framework:
         """Enable or disable a current graph-backed Framework.
 
         Required role: operator
@@ -208,16 +208,16 @@ class Frameworks:
 
         Args:
             framework_id: Identifier of the compliance Framework.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/findings/frameworks/{framework_id}/status",
-            models.FrameworkResponse,
+            models.Framework,
             path_params={"framework_id": framework_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )

@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class Scopes:
@@ -18,7 +18,7 @@ class Scopes:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> Iterator[models.ScopeResponse]:
+    ) -> Iterator[models.Scope]:
         """List scopes for the current tenant.
 
         Required role: viewer
@@ -45,7 +45,7 @@ class Scopes:
         offset: int | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScopesResponse:
+    ) -> models.Page[models.Scope]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -61,7 +61,7 @@ class Scopes:
         return self._transport.call(
             "GET",
             "/api/scopes",
-            models.ScopesResponse,
+            models.Page[models.Scope],
             query={"limit": limit, "offset": offset},
             timeout=timeout,
             max_retries=max_retries,
@@ -69,12 +69,12 @@ class Scopes:
 
     def create(
         self,
-        body: models.ScopeCreateRequest,
+        params: models.ScopeCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScopeResponse:
+    ) -> models.Scope:
         """Create a scope for the current tenant. Set `slug` to choose its permanent name.
 
         Required role: admin
@@ -82,7 +82,7 @@ class Scopes:
         Operation: `POST /api/scopes`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -91,9 +91,9 @@ class Scopes:
         return self._transport.call(
             "POST",
             "/api/scopes",
-            models.ScopeResponse,
+            models.Scope,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -104,7 +104,7 @@ class Scopes:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScopeResponse:
+    ) -> models.Scope:
         """Get one scope.
 
         Required role: viewer
@@ -119,7 +119,7 @@ class Scopes:
         return self._transport.call(
             "GET",
             "/api/scopes/{scope_id}",
-            models.ScopeResponse,
+            models.Scope,
             path_params={"scope_id": scope_id},
             timeout=timeout,
             max_retries=max_retries,
@@ -128,11 +128,11 @@ class Scopes:
     def update(
         self,
         scope_id: str,
-        body: models.ScopeUpdateRequest,
+        params: models.ScopeUpdateParams,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.ScopeResponse:
+    ) -> models.Scope:
         """Update a scope for the current tenant.
 
         Required role: admin
@@ -141,16 +141,16 @@ class Scopes:
 
         Args:
             scope_id: Scope ID or slug.
-            body: What to send.
+            params: What to send.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return self._transport.call(
             "PATCH",
             "/api/scopes/{scope_id}",
-            models.ScopeResponse,
+            models.Scope,
             path_params={"scope_id": scope_id},
-            body=body,
+            body=params,
             timeout=timeout,
             max_retries=max_retries,
         )
@@ -161,7 +161,7 @@ class Scopes:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete a scope for the current tenant.
 
         Required role: admin
@@ -173,10 +173,10 @@ class Scopes:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/scopes/{scope_id}",
-            models.MessageResponse,
+            Message,
             path_params={"scope_id": scope_id},
             timeout=timeout,
             max_retries=max_retries,

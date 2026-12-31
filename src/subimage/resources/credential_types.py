@@ -13,7 +13,7 @@ class CredentialTypes:
 
     def list(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> Iterator[models.CredentialTypeResponse]:
+    ) -> Iterator[models.CredentialType]:
         """List credential types, the permissions they grant, and the secret stores.
 
         Required role: viewer
@@ -30,7 +30,7 @@ class CredentialTypes:
 
     def list_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.CredentialCatalogResponse:
+    ) -> models.CredentialTypePage:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: viewer
@@ -41,12 +41,14 @@ class CredentialTypes:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/credentials/types",
-            models.CredentialCatalogResponse,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/credentials/types",
+                models.CredentialTypePage,
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def get_setup(

@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from subimage import _lists, models
-from subimage._transport import Transport
+from subimage._transport import Message, Transport
 
 
 class Neo4jUsers:
@@ -13,7 +13,7 @@ class Neo4jUsers:
 
     def list(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> Iterator[models.Neo4jApiKeyResponse]:
+    ) -> Iterator[models.Neo4jUser]:
         """List all API keys for graph database access.
         View read-only credentials you've created to query your security graph.
 
@@ -31,7 +31,7 @@ class Neo4jUsers:
 
     def list_page(
         self, *, timeout: float | None = None, max_retries: int | None = None
-    ) -> models.Neo4jUserList:
+    ) -> models.Page[models.Neo4jUser]:
         """Read one page of `list()`, with what else the API says about it.
 
         Required role: member
@@ -42,22 +42,24 @@ class Neo4jUsers:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
-            "GET",
-            "/api/api-keys/neo4j-users",
-            models.Neo4jUserList,
-            timeout=timeout,
-            max_retries=max_retries,
+        return _lists.counted(
+            self._transport.call(
+                "GET",
+                "/api/api-keys/neo4j-users",
+                models.Page[models.Neo4jUser],
+                timeout=timeout,
+                max_retries=max_retries,
+            )
         )
 
     def create(
         self,
-        body: models.CreateNeo4jUserRequest,
+        params: models.Neo4jUserCreateParams,
         *,
         idempotency_key: str | None = None,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.Neo4jApiKeyResponse:
+    ) -> models.Neo4jUser:
         """Create an API key that reads the graph database.
 
         Store `password`, because no later response has it. If you lose it, delete the
@@ -68,7 +70,7 @@ class Neo4jUsers:
         Operation: `POST /api/api-keys/neo4j-users`
 
         Args:
-            body: What to send.
+            params: What to send.
             idempotency_key: Key that makes the request safe to repeat. The SDK makes
                 one if you don't.
             timeout: Replaces the client's own setting.
@@ -77,9 +79,9 @@ class Neo4jUsers:
         return self._transport.call(
             "POST",
             "/api/api-keys/neo4j-users",
-            models.Neo4jApiKeyResponse,
+            models.Neo4jUser,
             headers={"Idempotency-Key": idempotency_key},
-            body=body,
+            body=params,
             shown_once="password",
             timeout=timeout,
             max_retries=max_retries,
@@ -91,7 +93,7 @@ class Neo4jUsers:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.Neo4jApiKeyResponse:
+    ) -> models.Neo4jUser:
         """Get one API key for graph database access. The password is not returned.
 
         Required role: member
@@ -106,7 +108,7 @@ class Neo4jUsers:
         return self._transport.call(
             "GET",
             "/api/api-keys/neo4j-users/{username}",
-            models.Neo4jApiKeyResponse,
+            models.Neo4jUser,
             path_params={"username": username},
             timeout=timeout,
             max_retries=max_retries,
@@ -118,7 +120,7 @@ class Neo4jUsers:
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
-    ) -> models.MessageResponse:
+    ) -> None:
         """Delete an API key for graph database access.
         Permanently revoke credentials to prevent future access to your security graph.
 
@@ -131,10 +133,10 @@ class Neo4jUsers:
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
-        return self._transport.call(
+        self._transport.call(
             "DELETE",
             "/api/api-keys/neo4j-users/{username}",
-            models.MessageResponse,
+            Message,
             path_params={"username": username},
             timeout=timeout,
             max_retries=max_retries,
