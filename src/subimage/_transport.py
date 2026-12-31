@@ -295,12 +295,21 @@ def _read(response: urllib3.BaseHTTPResponse, returns: type[T]) -> T:
     try:
         return TypeAdapter(returns).validate_json(response.data)
     except ValidationError as error:
-        failure = APIError(
-            "The SDK can't read the response. Upgrade the Subimage SDK",
-            status_code=response.status,
+        problems = error.errors(
+            include_url=False, include_context=False, include_input=False
         )
-        failure.may_have_applied = True
-        raise failure from error
+    # This isn't raised from the validation error, which keeps the whole response: a
+    # tool that reports errors would show the secrets in it.
+    places = ", ".join(
+        f"{'.'.join(map(str, problem['loc'])) or 'the response'}: {problem['type']}"
+        for problem in problems[:3]
+    )
+    failure = APIError(
+        f"The SDK can't read the response ({places}). Upgrade the Subimage SDK",
+        status_code=response.status,
+    )
+    failure.may_have_applied = True
+    raise failure
 
 
 def _media_type(response: urllib3.BaseHTTPResponse) -> str:

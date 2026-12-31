@@ -155,8 +155,10 @@ def render(
             )
         returns += f"[{item}]" if is_plain else ""
     elif names.types.get(answer) == "-":
-        if "message" not in schemas[answer].get("required", []):
-            types.problem(f"[types] has no type for {answer}, which has no message")
+        if set(fields) != {"success", "message", "error"}:
+            types.problem(
+                f"[types] has no type for {answer}, which has more than a message"
+            )
         returns = "None"
     else:
         returns, _ = types.of(

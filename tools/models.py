@@ -282,6 +282,8 @@ def write_models(types: Types) -> str:
             if write and _bare(code.setdefault(name, text)) != _bare(text):
                 types.problem(f"[types] uses {name} for schemas with different fields")
     for name, added in names.added_values.items():
+        if name not in types.values:
+            types.problem(f"[enums] has {name}, which the specification doesn't use")
         types.add_values(name, added)
     for name, values in types.values.items():
         if not values:

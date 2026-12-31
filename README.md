@@ -70,7 +70,7 @@ with subimage.Client() as client:
 
 Replace `NAMESPACE_ID` with the ID of a namespace in your inventory.
 
-A `PATCH` operation, such as `client.scopes.update()`, keeps the value of a field that you leave out. For most fields, `None` is the same as leaving the field out. For a few, such as `outpost_id` of `ConfigurationUpdateParams`, `None` removes the value. The documentation of each of those fields says so.
+A `PATCH` operation, such as `client.scopes.update()`, keeps the value of a field that you leave out. For most fields that accept `None`, it's the same as leaving the field out. For a few, such as `outpost_id` of `ConfigurationUpdateParams`, `None` removes the value. The documentation of each of those fields says so.
 
 An item's own ID is `id`, such as `scope.id`. The [Go SDK](https://github.com/subimagesec/subimage-go-sdk) has the same names for its methods, types, and fields.
 

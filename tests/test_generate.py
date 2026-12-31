@@ -28,9 +28,9 @@ def properties(spec: dict[str, Any], schema: str) -> dict[str, Any]:
     return fields
 
 
-def add_operation(spec: dict[str, Any]) -> None:
+def add_operation(spec: dict[str, Any], method: str = "get") -> None:
     current = spec["paths"]["/api/scopes/{scope_id}"]["get"]
-    spec["paths"]["/api/new/{scope_id}"] = {"get": {**current, "operationId": "new"}}
+    spec["paths"]["/api/new/{scope_id}"] = {method: {**current, "operationId": "new"}}
 
 
 @pytest.mark.parametrize(
@@ -59,6 +59,16 @@ def add_operation(spec: dict[str, Any]) -> None:
             lambda spec: spec["paths"].pop("/api/search"),
             "[operations] has search_find_entities, which the specification doesn't",
         ),
+        (
+            lambda spec: add_operation(spec, "head"),
+            "[operations] has no name for new: HEAD /api/new/{scope_id}",
+        ),
+        (
+            lambda spec: properties(spec, "MessageResponse").update(
+                job_id={"type": "string"}
+            ),
+            "[types] has no type for MessageResponse, which has more than a message",
+        ),
     ],
 )
 def test_stops_when_the_names_have_to_decide_something(
@@ -76,6 +86,12 @@ def test_stops_when_a_schema_has_no_name() -> None:
 
     assert "[types] has no name for the schema ScopeResponse" in problems(
         names=without_scope
+    )
+
+
+def test_stops_when_only_the_names_have_a_set_of_values() -> None:
+    assert "[enums] has Ghost, which the specification doesn't use" in problems(
+        names=lambda text: text + "\n[enums]\nGhost +boo\n"
     )
 
 
