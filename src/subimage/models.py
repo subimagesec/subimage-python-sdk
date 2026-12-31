@@ -140,6 +140,9 @@ class AffectedPackagePage(Model):
 class AksClusterTarget(Model):
     """An outpost inside an AKS cluster."""
 
+    model_config = ConfigDict(
+        extra="allow",
+    )
     kind: Literal["aks_cluster"]
     """aks_cluster."""
     resource_id: str
@@ -380,6 +383,9 @@ class AuditServiceResponse(Model):
 class AwsSecretsManagerRef(Model):
     """A secret in your own AWS account."""
 
+    model_config = ConfigDict(
+        extra="allow",
+    )
     arn: str
     """Secret ARN. Its region is the one the secret is read from."""
     store: Literal["aws_secrets_manager"]
@@ -1158,6 +1164,9 @@ class DeviceResult(Model):
 class EksClusterTarget(Model):
     """An outpost inside an EKS cluster whose API endpoint is private."""
 
+    model_config = ConfigDict(
+        extra="allow",
+    )
     arn: str
     """The EKS cluster's ARN, such as arn:aws:eks:us-east-1:123456789012:cluster/prod."""
     kind: Literal["eks_cluster"]
@@ -1490,6 +1499,9 @@ class FunctionResult(Model):
 class GkeClusterTarget(Model):
     """An outpost inside a GKE cluster whose control plane Subimage cannot reach directly."""
 
+    model_config = ConfigDict(
+        extra="allow",
+    )
     kind: Literal["gke_cluster"]
     """gke_cluster."""
     resource_name: str
@@ -3010,6 +3022,9 @@ class ScenariosResponse(Model):
 
 
 class ScopeCondition(Model):
+    model_config = ConfigDict(
+        extra="allow",
+    )
     field: Literal["tenant", "cluster", "namespace"] | str
     """What the condition selects by: a cloud account or other tenant, a cluster, or a namespace."""
     value: list[str]
@@ -3017,6 +3032,9 @@ class ScopeCondition(Model):
 
 
 class ScopeFilter(Model):
+    model_config = ConfigDict(
+        extra="allow",
+    )
     conditions: list[ScopeCondition]
     """The conditions. Each field can appear once."""
     mode: Literal["match_any", "match_all"] | str = "match_all"
@@ -3138,6 +3156,9 @@ class SecurityScoreResponse(Model):
 class SelfManagedClusterTarget(Model):
     """An outpost inside a self-managed Kubernetes cluster, in front of its API server."""
 
+    model_config = ConfigDict(
+        extra="allow",
+    )
     kind: Literal["self_managed_cluster"]
     """self_managed_cluster."""
     name: str
@@ -3147,6 +3168,9 @@ class SelfManagedClusterTarget(Model):
 class ServerTarget(Model):
     """An outpost in front of one server."""
 
+    model_config = ConfigDict(
+        extra="allow",
+    )
     kind: Literal["server"]
     """server."""
     url: str | None = None
