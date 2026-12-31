@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any, Protocol, TypeVar
 
+from subimage._errors import SubimageError
 from subimage._model import Page
 
 T = TypeVar("T")
@@ -33,6 +34,7 @@ def by_cursor(
     read: Callable[[str | None], CursorPage[T]], start: str | None
 ) -> Iterator[T]:
     cursor = start
+    seen = {start}
     while True:
         # A page can be empty although there is another one.
         page = read(cursor)
@@ -40,6 +42,11 @@ def by_cursor(
         cursor = page.next_cursor
         if not cursor:
             return
+        if cursor in seen:
+            raise SubimageError(
+                "The list doesn't end, because a page leads back to an earlier one."
+            )
+        seen.add(cursor)
 
 
 def counted(page: AnyPage) -> AnyPage:

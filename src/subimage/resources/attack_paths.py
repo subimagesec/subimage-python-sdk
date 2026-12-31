@@ -32,7 +32,8 @@ class AttackPaths:
         Operation: `GET /api/attack-paths`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             asset_label: Only attack paths that reach an asset with this graph node
                 label, for example EC2Instance. Needs at least one asset_property.
@@ -46,7 +47,7 @@ class AttackPaths:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 asset_label=asset_label,
                 asset_property=asset_property,

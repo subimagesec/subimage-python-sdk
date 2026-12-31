@@ -36,7 +36,8 @@ class Vulnerabilities:
         Operation: `GET /api/vulnerabilities`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             severity: Severity filter.
             sort_by: Sort field.
@@ -57,7 +58,7 @@ class Vulnerabilities:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 severity=severity,
                 sort_by=sort_by,
@@ -317,7 +318,8 @@ class Vulnerabilities:
 
         Args:
             cve_id: CVE identifier, e.g. CVE-2024-3094.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -328,7 +330,7 @@ class Vulnerabilities:
         return _lists.by_offset(
             lambda offset: self.list_action_items_page(
                 cve_id,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -395,7 +397,8 @@ class Vulnerabilities:
         Args:
             cve_id: CVE identifier.
             service_image: Service image scope.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             exposed_internet: Exposure filter.
             account: Cloud account filter.
@@ -412,7 +415,7 @@ class Vulnerabilities:
             lambda offset: self.list_containers_page(
                 cve_id,
                 service_image=service_image,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 exposed_internet=exposed_internet,
                 account=account,
@@ -501,7 +504,8 @@ class Vulnerabilities:
 
         Args:
             cve_id: CVE identifier.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -512,7 +516,7 @@ class Vulnerabilities:
         return _lists.by_offset(
             lambda offset: self.list_images_page(
                 cve_id,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -582,7 +586,8 @@ class Vulnerabilities:
 
         Args:
             cve_id: CVE identifier, e.g. CVE-2024-3094.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             sort_by: Sort field. Defaults to "priority_score".
             sort_order: Sort direction. Defaults to "desc".
@@ -595,7 +600,7 @@ class Vulnerabilities:
         return _lists.by_offset(
             lambda offset: self.list_issues_page(
                 cve_id,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 sort_by=sort_by,
                 sort_order=sort_order,
@@ -671,7 +676,8 @@ class Vulnerabilities:
 
         Args:
             cve_id: CVE identifier, e.g. CVE-2024-3094.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -682,7 +688,7 @@ class Vulnerabilities:
         return _lists.by_offset(
             lambda offset: self.list_packages_page(
                 cve_id,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -749,7 +755,8 @@ class Vulnerabilities:
         Args:
             cve_id: CVE identifier.
             service_image: Service image scope.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             exposed_internet: Exposure filter.
             account: Cloud account filter.
@@ -766,7 +773,7 @@ class Vulnerabilities:
             lambda offset: self.list_workloads_page(
                 cve_id,
                 service_image=service_image,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 exposed_internet=exposed_internet,
                 account=account,

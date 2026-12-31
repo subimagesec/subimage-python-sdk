@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 import subimage
 from conftest import Answer, FakeSubimage
 
@@ -44,7 +46,9 @@ def test_a_list_reads_a_page_only_when_the_loop_gets_there(
     assert api.requests == []
 
     next(scopes)
-    assert [request.query for request in api.requests] == [[("offset", "1")]]
+    assert [request.query for request in api.requests] == [
+        [("limit", "1000"), ("offset", "1")]
+    ]
 
 
 def test_a_list_that_shrinks_ends(api: FakeSubimage, client: subimage.Client) -> None:
@@ -72,7 +76,33 @@ def test_the_audit_log_continues_after_an_empty_page(
     ]
 
     assert list(client.audit_events.list()) == []
-    assert [request.query for request in api.requests] == [[], [("cursor", "second")]]
+    assert [request.query for request in api.requests] == [
+        [("limit", "1000")],
+        [("limit", "1000"), ("cursor", "second")],
+    ]
+
+
+def test_a_list_whose_cursors_go_round_in_a_circle_ends(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [
+        Answer(body={"items": [], "limit": 2, "next_cursor": "a"}),
+        Answer(body={"items": [], "limit": 2, "next_cursor": "b"}),
+        Answer(body={"items": [], "limit": 2, "next_cursor": "a"}),
+    ]
+
+    with pytest.raises(subimage.SubimageError, match="doesn't end"):
+        list(client.audit_events.list())
+
+
+def test_one_page_has_the_size_that_the_api_chooses(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [page("a", total_count=1)]
+
+    client.scopes.list_page()
+
+    assert api.requests[0].query == []
 
 
 def test_a_page_has_the_total_and_what_else_the_api_counts(

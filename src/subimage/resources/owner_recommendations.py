@@ -34,7 +34,8 @@ class OwnerRecommendations:
         Operation: `GET /api/ownership/recommendations`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             resource_label: Only resources with this node label, such as Container.
             resource_id: Only the resource with this node id.
@@ -46,7 +47,7 @@ class OwnerRecommendations:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 resource_label=resource_label,
                 resource_id=resource_id,

@@ -35,7 +35,8 @@ class AuditEvents:
         Operation: `GET /api/audit/events`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             cursor: Where to start, from the `next_cursor` of a page.
             start_time: Oldest event to return, ISO-8601. Defaults to the oldest
                 retained event.
@@ -50,7 +51,7 @@ class AuditEvents:
         """
         return _lists.by_cursor(
             lambda cursor: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 cursor=cursor,
                 start_time=start_time,
                 end_time=end_time,

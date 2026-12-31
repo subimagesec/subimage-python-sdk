@@ -29,7 +29,8 @@ class Findings:
 
         Args:
             rule_id: Identifier of the finding Rule.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 500.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -40,7 +41,7 @@ class Findings:
         return _lists.by_offset(
             lambda offset: self.list_remediated_page(
                 rule_id,
-                limit=limit,
+                limit=500 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -108,7 +109,8 @@ class Findings:
 
         Args:
             rule_id: Identifier of the finding Rule.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 500.
             offset: How many items to skip.
             accepted: Filter results by acceptance status.
             scope_id: ID or slug of a scope. The response then covers only what is
@@ -120,7 +122,7 @@ class Findings:
         return _lists.by_offset(
             lambda offset: self.list_page(
                 rule_id,
-                limit=limit,
+                limit=500 if limit is None else limit,
                 offset=offset,
                 accepted=accepted,
                 scope_id=scope_id,

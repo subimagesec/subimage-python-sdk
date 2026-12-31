@@ -35,7 +35,8 @@ class Packages:
         Operation: `GET /api/vulnerabilities/packages`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             package_name: Package name filter.
             severity: Severity filter.
@@ -55,7 +56,7 @@ class Packages:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 package_name=package_name,
                 severity=severity,
@@ -220,7 +221,8 @@ class Packages:
         Args:
             package_name: Package name.
             package_type: Package type.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -232,7 +234,7 @@ class Packages:
             lambda offset: self.list_action_items_page(
                 package_name,
                 package_type=package_type,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -301,7 +303,8 @@ class Packages:
         Args:
             package_name: Package name.
             package_type: Package type.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             exposed_internet: Exposure filter.
             account: Cloud account filter.
@@ -318,7 +321,7 @@ class Packages:
             lambda offset: self.list_containers_page(
                 package_name,
                 package_type=package_type,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 exposed_internet=exposed_internet,
                 account=account,
@@ -406,7 +409,8 @@ class Packages:
         Args:
             package_name: Package name.
             package_type: Package type.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -418,7 +422,7 @@ class Packages:
             lambda offset: self.list_vulnerabilities_page(
                 package_name,
                 package_type=package_type,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -482,7 +486,8 @@ class Packages:
         Args:
             package_name: Package name.
             package_type: Package type.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -494,7 +499,7 @@ class Packages:
             lambda offset: self.list_images_page(
                 package_name,
                 package_type=package_type,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -565,7 +570,8 @@ class Packages:
         Args:
             package_name: Package name.
             package_type: Package type.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             sort_by: Sort field. Defaults to "priority_score".
             sort_order: Sort direction. Defaults to "desc".
@@ -579,7 +585,7 @@ class Packages:
             lambda offset: self.list_issues_page(
                 package_name,
                 package_type=package_type,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 sort_by=sort_by,
                 sort_order=sort_order,
@@ -665,7 +671,8 @@ class Packages:
         Args:
             package_name: Package name.
             package_type: Package type.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             exposed_internet: Exposure filter.
             account: Cloud account filter.
@@ -682,7 +689,7 @@ class Packages:
             lambda offset: self.list_workloads_page(
                 package_name,
                 package_type=package_type,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 exposed_internet=exposed_internet,
                 account=account,

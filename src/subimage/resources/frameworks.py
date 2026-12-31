@@ -26,14 +26,18 @@ class Frameworks:
         Operation: `GET /api/findings/frameworks`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit, offset=offset, timeout=timeout, max_retries=max_retries
+                limit=1000 if limit is None else limit,
+                offset=offset,
+                timeout=timeout,
+                max_retries=max_retries,
             ),
             offset,
         )

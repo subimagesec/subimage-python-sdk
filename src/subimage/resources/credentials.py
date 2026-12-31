@@ -27,7 +27,8 @@ class Credentials:
         Operation: `GET /api/credentials`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             type_id: Only credentials of this type, such as `github.pat`.
             timeout: Replaces the client's own setting.
@@ -35,7 +36,7 @@ class Credentials:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 type_id=type_id,
                 timeout=timeout,

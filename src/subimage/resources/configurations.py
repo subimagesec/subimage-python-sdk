@@ -27,7 +27,8 @@ class Configurations:
         Operation: `GET /api/configurations`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             type_id: Only configurations of this type, such as `github.orgs`.
             timeout: Replaces the client's own setting.
@@ -35,7 +36,7 @@ class Configurations:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 type_id=type_id,
                 timeout=timeout,
@@ -317,7 +318,8 @@ class Configurations:
 
         Args:
             configuration_id: Opaque configuration id.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
@@ -325,7 +327,7 @@ class Configurations:
         return _lists.by_offset(
             lambda offset: self.list_events_page(
                 configuration_id,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 timeout=timeout,
                 max_retries=max_retries,
@@ -391,7 +393,8 @@ class Configurations:
 
         Args:
             configuration_id: Opaque configuration id.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             status: Only clusters with this status: connected, disconnected, or
                 not_set_up.
@@ -404,7 +407,7 @@ class Configurations:
         return _lists.by_offset(
             lambda offset: self.list_kubernetes_clusters_page(
                 configuration_id,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 status=status,
                 search=search,
