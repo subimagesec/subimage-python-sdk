@@ -36,7 +36,8 @@ class Issues:
         Operation: `GET /api/issues`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             state: Filter by state: open, closed, snoozed, or all. Defaults to "open".
             title: Filter by title (partial match)
@@ -53,7 +54,7 @@ class Issues:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 state=state,
                 title=title,

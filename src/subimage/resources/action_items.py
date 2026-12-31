@@ -27,7 +27,8 @@ class ActionItems:
         Operation: `GET /api/vulnerabilities/action-items`
 
         Args:
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -37,7 +38,7 @@ class ActionItems:
         """
         return _lists.by_offset(
             lambda offset: self.list_page(
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -156,7 +157,8 @@ class ActionItems:
 
         Args:
             service_image: Service image plan key.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -167,7 +169,7 @@ class ActionItems:
         return _lists.by_offset(
             lambda offset: self.list_vulnerabilities_page(
                 service_image,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -227,7 +229,8 @@ class ActionItems:
 
         Args:
             service_image: Service image plan key.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -238,7 +241,7 @@ class ActionItems:
         return _lists.by_offset(
             lambda offset: self.list_images_page(
                 service_image,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
@@ -306,7 +309,8 @@ class ActionItems:
 
         Args:
             service_image: Service image plan key.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             sort_by: Sort field. Defaults to "priority_score".
             sort_order: Sort direction. Defaults to "desc".
@@ -319,7 +323,7 @@ class ActionItems:
         return _lists.by_offset(
             lambda offset: self.list_issues_page(
                 service_image,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 sort_by=sort_by,
                 sort_order=sort_order,
@@ -396,7 +400,8 @@ class ActionItems:
 
         Args:
             service_image: Service image plan key.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -407,7 +412,7 @@ class ActionItems:
         return _lists.by_offset(
             lambda offset: self.list_packages_page(
                 service_image,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,

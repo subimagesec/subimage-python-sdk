@@ -32,7 +32,8 @@ class DestinationRoutes:
                 for several. Omitted, every kind is returned.
             enabled: When provided, include only routes whose enabled state matches this
                 value.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             timeout: Replaces the client's own setting.
             max_retries: Replaces the client's own setting.
@@ -41,7 +42,7 @@ class DestinationRoutes:
             lambda offset: self.list_page(
                 event_kind=event_kind,
                 enabled=enabled,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 timeout=timeout,
                 max_retries=max_retries,

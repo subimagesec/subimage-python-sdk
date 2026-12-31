@@ -15,7 +15,14 @@ from typing import Any
 
 from models import PAGE_FIELDS, Style, Types, docstring, write_models
 from names import Method, Names, read_names, snake_case
-from spec import drop_deprecated, operations, ref_name, request_schema, success_schema
+from spec import (
+    drop_deprecated,
+    operations,
+    ref_name,
+    request_schema,
+    subschemas,
+    success_schema,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "spec" / "openapi.json"
@@ -211,13 +218,29 @@ def render(
     )
     passed = [argument for argument, _, _ in positional]
     passed += [f"{argument}={argument}" for argument in listed]
+    most = max(
+        (
+            schema["maximum"]
+            for parameter in operation.get("parameters", [])
+            if parameter["name"] == "limit"
+            for schema in subschemas(parameter["schema"])
+            if "maximum" in schema
+        ),
+        default=None,
+    )
+    size_note = "How many items to read with each request."
+    if loop != "whole" and most:
+        passed[passed.index("limit=limit")] = (
+            f"limit={most} if limit is None else limit"
+        )
+        size_note += f" Defaults to the most that Subimage allows, {most}."
     read = f"self.{name}_page({', '.join(passed)})"
     result = (
         f"_lists.{loop}(lambda {argument}: {read}{', ' * bool(argument)}{argument})"
     )
     notes = {
         "cursor": "Where to start, from the `next_cursor` of a page.",
-        "limit": "How many items to read with each request.",
+        "limit": size_note,
         "offset": "How many items to skip.",
     }
     optional = [(name, kind, notes.get(name, note)) for name, kind, note in optional]

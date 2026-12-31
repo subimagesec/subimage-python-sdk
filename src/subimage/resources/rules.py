@@ -34,7 +34,8 @@ class Rules:
         Args:
             exec_status: Only rules whose last findings sync ended in this status: OK,
                 ERROR, or NEVER. Omit for every rule.
-            limit: How many items to read with each request.
+            limit: How many items to read with each request. Defaults to the most that
+                Subimage allows, 1000.
             offset: How many items to skip.
             scope_id: ID or slug of a scope. The response then covers only what is
                 inside that scope, and an item outside it returns 404. Omit it to read
@@ -45,7 +46,7 @@ class Rules:
         return _lists.by_offset(
             lambda offset: self.list_page(
                 exec_status=exec_status,
-                limit=limit,
+                limit=1000 if limit is None else limit,
                 offset=offset,
                 scope_id=scope_id,
                 timeout=timeout,
