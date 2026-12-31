@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import socket
+from dataclasses import replace
 from uuid import UUID
 
 import pytest
@@ -53,6 +54,40 @@ def test_a_lost_connection_is_tried_again(
     api.answers = [Answer(hang_up=True), NO_SCOPES]
 
     assert client.scopes.list_page().items == []
+
+
+def test_a_read_that_stops_halfway_is_not_started_again(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [replace(NO_SCOPES, stalls=True), NO_SCOPES]
+
+    with pytest.raises(subimage.APIConnectionError, match="stopped halfway") as error:
+        client.scopes.list_page(timeout=0.2)
+
+    assert len(api.requests) == 1
+    assert not error.value.may_have_applied
+
+
+def test_a_read_that_never_begins_is_tried_again(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [Answer(is_silent=True), NO_SCOPES]
+
+    assert client.scopes.list_page(timeout=0.2).items == []
+    assert len(api.requests) == 2
+
+
+@pytest.mark.parametrize(
+    "answer", [replace(SAVED, stalls=True), replace(UNAVAILABLE, stalls=True)]
+)
+def test_a_repeatable_change_that_stops_halfway_is_tried_again(
+    api: FakeSubimage, client: subimage.Client, answer: Answer
+) -> None:
+    api.answers = [answer, SAVED]
+
+    client.scopes.delete("example", timeout=0.2)
+
+    assert len(api.requests) == 2
 
 
 def test_a_create_repeats_with_one_key_and_the_next_create_has_another(

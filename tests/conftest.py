@@ -30,6 +30,10 @@ class Answer:
     headers: dict[str, str] = field(default_factory=dict)
     content_type: str = "application/json"
     hang_up: bool = False
+    stalls: bool = False
+    """Whether the server sends only half of the body, and then nothing."""
+    is_silent: bool = False
+    """Whether the server sends nothing at all."""
 
 
 class FakeSubimage:
@@ -71,6 +75,9 @@ class FakeSubimage:
                 if answer.hang_up:
                     self.close_connection = True
                     return
+                if answer.is_silent:
+                    self.wait_for_the_client()
+                    return
                 body = answer.body
                 payload = body if isinstance(body, str) else json.dumps(body)
                 self.send_response(answer.status)
@@ -79,7 +86,16 @@ class FakeSubimage:
                 for name, value in answer.headers.items():
                     self.send_header(name, value)
                 self.end_headers()
+                if answer.stalls:
+                    self.wfile.write(payload.encode()[: len(payload) // 2])
+                    self.wait_for_the_client()
+                    return
                 self.wfile.write(payload.encode())
+
+            def wait_for_the_client(self) -> None:
+                """Return when the client gives up and closes the connection."""
+                self.connection.recv(1)
+                self.close_connection = True
 
             do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = handle_request
 

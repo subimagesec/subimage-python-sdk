@@ -191,6 +191,7 @@ class Transport:
 
     def _try(self, request: _Request) -> urllib3.BaseHTTPResponse:
         token = self._sign_in()
+        response = None
         try:
             # A redirect would send the token to an address that nobody configured.
             response = self._http.request(
@@ -200,12 +201,25 @@ class Transport:
                 body=request.body,
                 timeout=request.timeout,
                 redirect=False,
+                preload_content=False,
             )
+            # The body is read here so that a connection lost halfway is a failed try.
+            _ = response.data
         except urllib3.exceptions.HTTPError as cause:
             error = APIConnectionError(f"Can't reach Subimage: {cause}")
+            repeat = request.repeatable and _is_temporary(cause)
+            if (
+                response is not None
+                and 200 <= response.status < 300
+                and isinstance(cause, urllib3.exceptions.ReadTimeoutError)
+            ):
+                error = APIConnectionError(f"The response stopped halfway: {cause}")
+                # The response of a read can be a large one, and the next try would start
+                # it again from the beginning.
+                repeat = repeat and request.changes_data
             error.__cause__ = cause
             error.may_have_applied = True
-            raise _Failure(error, request.repeatable and _is_temporary(cause)) from None
+            raise _Failure(error, repeat) from None
         warn_if_deprecated(request.method, request.path, response.headers)
         if 200 <= response.status < 300:
             return response
