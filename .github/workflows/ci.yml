@@ -57,6 +57,8 @@ jobs:
         run: make lint
       - name: Check that the generated code is current
         run: make generate && git add --intent-to-add . && git diff --exit-code
+      - name: Check for deprecated and removed operations
+        run: uv run python tools/check_operations.py
       - name: Build
         run: make build
       - name: Set up Go

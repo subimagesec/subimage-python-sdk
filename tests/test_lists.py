@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+from typing import Any
+
+import subimage
+from conftest import Answer, FakeSubimage
+
+
+def page(*names: str, **rest: Any) -> Answer:
+    items = [
+        {
+            "scope_id": name,
+            "slug": name,
+            "name": name,
+            "filter": {"conditions": []},
+            "created_at": "2026-12-31T00:00:00Z",
+            "updated_at": "2026-12-31T00:00:00Z",
+        }
+        for name in names
+    ]
+    return Answer(body={"items": items, "limit": 2, "offset": 0, **rest})
+
+
+def test_a_list_reads_every_page_with_the_same_filters(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [page("a", "b", total_count=3), page("c", total_count=3)]
+
+    names = [scope.name for scope in client.scopes.list(limit=2)]
+
+    assert names == ["a", "b", "c"]
+    assert [request.query for request in api.requests] == [
+        [("limit", "2"), ("offset", "0")],
+        [("limit", "2"), ("offset", "2")],
+    ]
+
+
+def test_a_list_reads_a_page_only_when_the_loop_gets_there(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [page("a", "b", total_count=3)]
+
+    scopes = client.scopes.list(offset=1)
+    assert api.requests == []
+
+    next(scopes)
+    assert [request.query for request in api.requests] == [[("offset", "1")]]
+
+
+def test_a_list_that_shrinks_ends(api: FakeSubimage, client: subimage.Client) -> None:
+    api.answers = [page("a", total_count=3), page(total_count=3)]
+
+    assert len(list(client.scopes.list())) == 1
+
+
+def test_a_list_without_a_total_ends_at_an_empty_page(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    empty = Answer(body={"items": [], "limit": 2, "offset": 0})
+    api.answers = [empty]
+
+    assert list(client.findings.list("rule-1")) == []
+    assert len(api.requests) == 1
+
+
+def test_the_audit_log_continues_after_an_empty_page(
+    api: FakeSubimage, client: subimage.Client
+) -> None:
+    api.answers = [
+        Answer(body={"items": [], "limit": 2, "next_cursor": "second"}),
+        Answer(body={"items": [], "limit": 2, "next_cursor": None}),
+    ]
+
+    assert list(client.audit_events.list()) == []
+    assert [request.query for request in api.requests] == [[], [("cursor", "second")]]
