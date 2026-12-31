@@ -217,5 +217,6 @@ def test_a_response_that_cannot_be_read_stays_out_of_the_error(
         client.neo4j_users.list_page()
 
     assert "items.0.username: string_type" in str(error.value)
+    assert "hunter2" not in f"{error.value!s} {error.value!r}"
     assert error.value.__cause__ is None
     assert error.value.__context__ is None
