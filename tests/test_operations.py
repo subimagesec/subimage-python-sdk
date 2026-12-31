@@ -22,8 +22,8 @@ SPEC = json.loads(
 )
 drop_deprecated(SPEC)
 NAMES = read_names()
-# The caller knows these two, and the counts of an issue page are fields of the page.
-LEFT_OUT = {"limit", "offset", "metadata"}
+# A page doesn't repeat what the caller asked for.
+LEFT_OUT = {"limit", "offset"}
 CURRENT = [
     pytest.param(method, path, operation, id=operation["operationId"])
     for method, path, operation in operations(SPEC)
@@ -125,6 +125,9 @@ def test_operation(
         return
     if named.is_list:
         sent = {name: value for name, value in sent.items() if name not in LEFT_OUT}
+        if "metadata" in sent and "metadata" not in type(read).model_fields:
+            # The counts of an issue page are fields of the page itself.
+            sent.update(sent.pop("metadata"))
     if isinstance(read, BaseModel):
         read = read.model_dump(mode="json", by_alias=True)
     assert missing(sent, read) == []

@@ -320,6 +320,12 @@ def _in_order(code: dict[str, str]) -> list[str]:
 
     for name in sorted(code):
         add(name, ())
+    for name in sorted(circular):
+        if not code[name].startswith("class "):
+            raise SystemExit(
+                f"The union {name} has a variant that leads back to it. Teach the "
+                "generator what to do with it."
+            )
     return ordered + [f"{name}.model_rebuild()\n" for name in sorted(circular)]
 
 

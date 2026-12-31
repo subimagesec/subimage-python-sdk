@@ -89,6 +89,20 @@ def test_stops_when_a_schema_has_no_name() -> None:
     )
 
 
+def test_stops_when_a_union_leads_back_to_itself() -> None:
+    def circle(spec: dict[str, Any]) -> None:
+        target = properties(spec, "OutpostResponse")["target"]
+        properties(spec, "ServerTarget")["behind"] = target
+
+    named = (
+        "\n[unions]\nOutpostTarget ServerTarget.behind\n"
+        "[nullable]\nServerTarget.behind no\n"
+    )
+    assert "The union OutpostTarget has a variant that leads back" in problems(
+        circle, lambda text: text + named
+    )
+
+
 def test_stops_when_only_the_names_have_a_set_of_values() -> None:
     assert "[enums] has Ghost, which the specification doesn't use" in problems(
         names=lambda text: text + "\n[enums]\nGhost +boo\n"
