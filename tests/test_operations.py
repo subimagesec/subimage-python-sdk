@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 from pathlib import Path
 from typing import Any
 from unittest.mock import sentinel
@@ -118,8 +119,7 @@ def test_operation(
 
     [request] = api.requests
     assert request.method == method
-    assert request.path.split("/")[:3] == path.split("/")[:3]
-    assert len(request.path.split("/")) == len(path.split("/"))
+    assert request.path == re.sub(r"\{\w+\}", "value", path)
     if isinstance(read, BaseModel):
         read = read.model_dump(mode="json", by_alias=True)
     assert missing(sent, read) == []

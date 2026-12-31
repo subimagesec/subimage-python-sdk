@@ -73,6 +73,8 @@ def test_requests_go_through_the_proxy_from_the_environment(
     api: FakeSubimage, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("http_proxy", api.endpoint)
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.delenv("NO_PROXY", raising=False)
     api.answers = [NO_SCOPES]
     nowhere = "http://localhost:1"
 
@@ -94,6 +96,7 @@ def test_names_the_setting_that_is_missing() -> None:
     "endpoint",
     [
         "http://example.subimage.io",
+        "http://127.example.com",
         "https://example.subimage.io/api",
         "https://user:hunter2@example.subimage.io",
         "https://example.subimage.io?tenant=a",

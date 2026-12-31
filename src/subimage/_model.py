@@ -8,7 +8,9 @@ from pydantic import AfterValidator, BaseModel, ConfigDict
 
 
 def _in_utc(value: datetime) -> datetime:
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 UTCDatetime = Annotated[datetime, AfterValidator(_in_utc)]

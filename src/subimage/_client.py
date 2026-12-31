@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from ipaddress import ip_address
 from urllib.parse import urlsplit
 
 from subimage._transport import Transport
@@ -88,7 +89,13 @@ def _address(name: str, value: str) -> str:
         raise ValueError(
             f"{name} isn't a valid address. Use a form such as https://example.subimage.io."
         )
-    loopback = host in ("localhost", "::1") or host.startswith("127.")
-    if parts.scheme != "https" and not (parts.scheme == "http" and loopback):
+    if parts.scheme != "https" and not (parts.scheme == "http" and _is_loopback(host)):
         raise ValueError(f"{name} must start with https://.")
     return parts.geturl()
+
+
+def _is_loopback(host: str) -> bool:
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return host == "localhost"

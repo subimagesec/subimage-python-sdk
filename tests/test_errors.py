@@ -11,7 +11,10 @@ NO_SCOPES = {"items": [], "limit": 100, "offset": 0, "total_count": 0}
 DEPRECATED = {
     "Deprecation": "@1788220800",
     "Sunset": "Wed, 30 Jun 2027 23:59:59 GMT",
-    "Link": '</api/new-scopes?limit=5>; rel="successor-version"',
+    "Link": (
+        '</successor-version>; rel="help"; title="successor-version", '
+        '</api/new-scopes?limit=5>; rel="successor-version"'
+    ),
 }
 
 

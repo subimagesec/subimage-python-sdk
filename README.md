@@ -95,7 +95,7 @@ Replace `APPLICATION_ID` with the ID of an M2M application.
 
 ## Handle errors
 
-Every error is a `subimage.SubimageError`:
+Every error of a call to Subimage is a `subimage.SubimageError`. An argument that can't be right, such as an empty ID, raises a `ValueError` before the SDK sends anything. A call can raise the following errors:
 
 | Error | When |
 |---|---|
@@ -122,13 +122,17 @@ If `error.may_have_applied` is true, Subimage can have made the change although 
 
 ### Retries
 
-The SDK repeats a request that fails for a moment, up to 3 times, and waits longer each time. To change that, set `max_retries`. It repeats a request that changes something only when that can't make the change twice. When you create an item, the SDK sends an `Idempotency-Key` for you, so a repeated create makes one item.
+The SDK repeats a request that fails for a moment, up to 3 times, and waits longer each time. To change that, set `max_retries`. It repeats a request that changes something only when that can't make the change twice. For a create method that has an `idempotency_key` argument, the SDK makes the key for you, so a repeated create makes one item.
 
 ## Keep up with the API
 
 Subimage keeps a deprecated operation for at least 90 days. During that time, the SDK issues a `subimage.DeprecatedOperationWarning` the first time that your program calls the operation. The warning gives the last day that the operation works, and what replaces it. To fail your tests on a deprecated operation, turn the warning into an error:
 
 ```python
+import warnings
+
+import subimage
+
 warnings.filterwarnings("error", category=subimage.DeprecatedOperationWarning)
 ```
 
